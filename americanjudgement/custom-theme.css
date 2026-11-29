@@ -1,0 +1,1492 @@
+/* ==========================================================================
+   American Judgement — Custom Visuals, Table Themes & Mobile/Landscape Polish
+   ========================================================================== */
+
+:root {
+  --aj-felt-core: #144334;
+  --aj-felt-mid: #0c2b21;
+  --aj-felt-edge: #060b12;
+  --aj-glow-a: rgba(16, 185, 129, 0.2);
+  --aj-glow-b: rgba(245, 158, 11, 0.12);
+  --aj-rim-border: rgba(52, 211, 153, 0.24);
+  --aj-rim-inner: rgba(245, 158, 11, 0.14);
+  --aj-accent: #34d399;
+  --aj-accent-strong: #10b981;
+}
+
+html[data-aj-theme="midnight"] {
+  --aj-felt-core: #132c52;
+  --aj-felt-mid: #0c1b36;
+  --aj-felt-edge: #050912;
+  --aj-glow-a: rgba(56, 189, 248, 0.2);
+  --aj-glow-b: rgba(129, 140, 248, 0.14);
+  --aj-rim-border: rgba(56, 189, 248, 0.26);
+  --aj-rim-inner: rgba(147, 197, 253, 0.14);
+  --aj-accent: #38bdf8;
+  --aj-accent-strong: #0ea5e9;
+}
+
+html[data-aj-theme="crimson"] {
+  --aj-felt-core: #4a1622;
+  --aj-felt-mid: #2c0c15;
+  --aj-felt-edge: #0c0609;
+  --aj-glow-a: rgba(244, 63, 94, 0.18);
+  --aj-glow-b: rgba(251, 191, 36, 0.16);
+  --aj-rim-border: rgba(251, 191, 36, 0.26);
+  --aj-rim-inner: rgba(244, 63, 94, 0.16);
+  --aj-accent: #fbbf24;
+  --aj-accent-strong: #f59e0b;
+}
+
+html[data-aj-theme="obsidian"] {
+  --aj-felt-core: #1d222c;
+  --aj-felt-mid: #11151c;
+  --aj-felt-edge: #05070a;
+  --aj-glow-a: rgba(251, 191, 36, 0.16);
+  --aj-glow-b: rgba(148, 163, 184, 0.14);
+  --aj-rim-border: rgba(251, 191, 36, 0.28);
+  --aj-rim-inner: rgba(226, 232, 240, 0.1);
+  --aj-accent: #fbbf24;
+  --aj-accent-strong: #d97706;
+}
+
+html,
+body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Rich multi-layered tabletop felt background with woven texture & spotlight */
+.felt-table-surface {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--aj-felt-edge) !important;
+  background-image:
+    radial-gradient(ellipse 85% 60% at 50% 38%, var(--aj-glow-a) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 45% at 50% 80%, var(--aj-glow-b) 0%, transparent 70%),
+    radial-gradient(circle at 50% 42%, var(--aj-felt-core) 0%, var(--aj-felt-mid) 52%, var(--aj-felt-edge) 96%) !important;
+  transition: background-color 0.35s ease;
+}
+
+/* Subtle woven felt micro-grain + ambient vignette overlay */
+.felt-table-surface::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.28;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 0),
+    radial-gradient(rgba(0, 0, 0, 0.16) 1px, transparent 0);
+  background-size: 16px 16px, 12px 12px;
+  background-position: 0 0, 6px 6px;
+}
+
+.felt-table-surface::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(ellipse 100% 95% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+/* Elevated navbar with safe-area padding */
+.felt-table-surface > nav {
+  padding-top: max(0.35rem, env(safe-area-inset-top));
+  padding-left: max(0.625rem, env(safe-area-inset-left));
+  padding-right: max(0.625rem, env(safe-area-inset-right));
+  background: rgba(9, 13, 20, 0.72) !important;
+  border-bottom-color: var(--aj-rim-border) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.32);
+}
+
+/* Table arena felt rim around center trick/bidding surface */
+.felt-table-surface > main.overflow-hidden > div:nth-child(2) {
+  position: relative;
+  border-radius: 1.5rem;
+  border: 1px solid var(--aj-rim-border);
+  background: radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.035) 0%, rgba(0, 0, 0, 0.18) 100%);
+  box-shadow:
+    inset 0 0 0 1px var(--aj-rim-inner),
+    inset 0 12px 42px rgba(0, 0, 0, 0.35),
+    0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+/* Polished bottom hand tray */
+.felt-table-surface > main.overflow-hidden > div:nth-child(3) {
+  background: linear-gradient(180deg, rgba(10, 16, 24, 0.45) 0%, rgba(7, 11, 18, 0.84) 100%) !important;
+  border-top-color: var(--aj-rim-border) !important;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Playing card visual upgrades */
+button[data-playable] {
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+button[data-playable="true"] {
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.44),
+    0 0 0 1px rgba(255, 255, 255, 0.9),
+    0 0 14px rgba(52, 211, 153, 0.22);
+}
+
+button[data-playable="true"]:active {
+  transform: translateY(-8px) scale(0.98) !important;
+}
+
+/* Smooth horizontal touch scroll for card fan */
+.card-fan-scroll {
+  touch-action: pan-x;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-inline: 16px;
+}
+
+/* Lobby card polish */
+.felt-table-surface > main:not(.overflow-hidden) h2 {
+  letter-spacing: -0.025em;
+  text-shadow: 0 4px 24px rgba(16, 185, 129, 0.22);
+}
+
+/* Custom UI toolbar injected into navbar */
+.aj-ui-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  position: relative;
+}
+
+.aj-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  height: 1.85rem;
+  padding: 0 0.55rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 42, 0.72);
+  color: #e2e8f0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.14s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.aj-btn:hover {
+  border-color: var(--aj-accent);
+  background: rgba(15, 23, 42, 0.92);
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.2);
+}
+
+.aj-btn:active {
+  transform: scale(0.95);
+}
+
+.aj-btn.is-active {
+  border-color: var(--aj-accent);
+  background: rgba(16, 185, 129, 0.2);
+  color: #ecfdf5;
+}
+
+.aj-btn svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex-shrink: 0;
+}
+
+.aj-theme-dot {
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: linear-gradient(135deg, var(--aj-felt-core), var(--aj-accent));
+  flex-shrink: 0;
+}
+
+.aj-theme-menu,
+.aj-audio-menu {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  z-index: 80;
+  min-width: 12rem;
+  padding: 0.35rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 15, 24, 0.95);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  display: none;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.aj-theme-menu.is-open,
+.aj-audio-menu.is-open {
+  display: flex;
+}
+
+.aj-pill-state {
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 0.12rem 0.4rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+}
+
+.aj-theme-option.is-selected .aj-pill-state {
+  background: rgba(16, 185, 129, 0.28);
+  color: #6ee7b7;
+}
+
+.aj-theme-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.6rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.aj-theme-option:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.aj-theme-option.is-selected {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #ffffff;
+}
+
+.aj-swatch {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  flex-shrink: 0;
+}
+
+/* Non-blocking rotate/landscape helper toast */
+.aj-toast {
+  position: fixed;
+  bottom: calc(5.75rem + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.5rem 0.85rem;
+  border-radius: 9999px;
+  background: rgba(9, 14, 23, 0.94);
+  border: 1px solid var(--aj-rim-border);
+  color: #e2e8f0;
+  font-size: 0.74rem;
+  font-weight: 600;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(12px);
+}
+
+.aj-toast button {
+  color: #94a3b8;
+  font-weight: 800;
+  padding: 0 0.25rem;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Mobile Portrait Optimization (< 640px)
+   ========================================================================== */
+@media (max-width: 639px) {
+  .felt-table-surface > nav {
+    gap: 0.25rem !important;
+    padding-left: max(0.4rem, env(safe-area-inset-left)) !important;
+    padding-right: max(0.4rem, env(safe-area-inset-right)) !important;
+  }
+
+  .felt-table-surface > nav .w-36 {
+    width: auto !important;
+    max-width: 5.5rem !important;
+  }
+
+  .aj-ui-controls {
+    gap: 0.22rem;
+  }
+
+  .aj-btn {
+    height: 1.7rem;
+    padding: 0 0.4rem;
+    font-size: 0.68rem;
+  }
+
+  .aj-btn-label {
+    display: none;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) {
+    border-radius: 1.05rem;
+  }
+
+  /* Ensure modals never clip off small screens */
+  .felt-table-surface .fixed.inset-0 > div {
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
+}
+
+/* ==========================================================================
+   Mobile Landscape Optimization (short landscape viewports)
+   ========================================================================== */
+@media (orientation: landscape) and (max-height: 540px) {
+  .felt-table-surface > nav {
+    padding-top: 0.2rem !important;
+    padding-bottom: 0.2rem !important;
+    padding-left: max(0.75rem, env(safe-area-inset-left)) !important;
+    padding-right: max(0.75rem, env(safe-area-inset-right)) !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden {
+    padding: 0.25rem max(0.75rem, env(safe-area-inset-right)) 0 max(0.75rem, env(safe-area-inset-left)) !important;
+    gap: 0.25rem !important;
+  }
+
+  /* Keep opponent bar on a single horizontal strip in landscape so table keeps height */
+  .felt-table-surface > main.overflow-hidden > div:nth-child(1) {
+    flex-wrap: nowrap !important;
+    justify-content: safe center !important;
+    overflow-x: auto !important;
+    scrollbar-width: none;
+    padding-block: 0.1rem !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(1)::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Felt arena center */
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) {
+    border-radius: 1.1rem;
+    padding-block: 0.15rem !important;
+    max-width: 100% !important;
+  }
+
+  /* Make bidding panel fit comfortably without clipping on 360px-tall landscape */
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .max-w-md {
+    max-width: 34rem !important;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .max-w-sm {
+    max-width: 100% !important;
+  }
+
+  /* Slightly sleeker bottom hand tray so center table + cards both breathe */
+  .felt-table-surface > main.overflow-hidden > div:nth-child(3) {
+    height: calc(82px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(3) .card-fan-scroll {
+    height: 82px !important;
+  }
+
+  /* Keep bottom status bar compact in landscape */
+  .felt-table-surface > footer,
+  .felt-table-surface > div.border-t {
+    padding-top: 0.2rem !important;
+    padding-bottom: max(0.2rem, env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Ensure dialogs scroll cleanly on short landscape viewports */
+  .felt-table-surface .fixed.inset-0 {
+    align-items: flex-start !important;
+    padding: 0.5rem !important;
+    overflow-y: auto !important;
+  }
+
+  .felt-table-surface .fixed.inset-0 > div {
+    margin: auto 0;
+    max-height: calc(100dvh - 1rem);
+    overflow-y: auto;
+  }
+
+  /* Lobby scrollable & compact in landscape */
+  .felt-table-surface > main:not(.overflow-hidden) {
+    max-width: 46rem !important;
+    padding-block: 0.75rem !important;
+    gap: 0.75rem !important;
+  }
+}
+
+/* ==========================================================================
+   CSS Forced-Landscape Fallback (for iOS Safari / browsers blocking lock API)
+   ========================================================================== */
+html.aj-force-landscape,
+html.aj-force-landscape body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--aj-felt-edge);
+}
+
+html.aj-force-landscape #app {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100dvh;
+  height: 100dvw;
+  transform: rotate(90deg) translateY(-100%);
+  transform-origin: top left;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+html.aj-force-landscape .felt-table-surface {
+  min-height: 100% !important;
+  height: 100% !important;
+}
+
+html.aj-force-landscape .felt-table-surface.h-\[100dvh\] {
+  height: 100% !important;
+  max-height: 100% !important;
+}
+
+html.aj-force-landscape .felt-table-surface > nav {
+  padding-top: 0.2rem !important;
+  padding-bottom: 0.2rem !important;
+}
+
+html.aj-force-landscape .felt-table-surface > main.overflow-hidden {
+  padding: 0.25rem 0.65rem 0 !important;
+  gap: 0.25rem !important;
+}
+
+html.aj-force-landscape .felt-table-surface > main.overflow-hidden > div:nth-child(1) {
+  flex-wrap: nowrap !important;
+  justify-content: safe center !important;
+  overflow-x: auto !important;
+  scrollbar-width: none;
+}
+
+html.aj-force-landscape .felt-table-surface > main.overflow-hidden > div:nth-child(2) {
+  max-width: 100% !important;
+  overflow-y: auto;
+}
+
+html.aj-force-landscape .felt-table-surface > main.overflow-hidden > div:nth-child(3),
+html.aj-force-landscape .felt-table-surface > main.overflow-hidden > div:nth-child(3) .card-fan-scroll {
+  height: 82px !important;
+}
+
+html.aj-force-landscape .aj-btn-label {
+  display: inline;
+}
+
+
+/* ==========================================================================
+   Three.js Canvas Layer & Meaningful Lobby Info + Win Celebrations
+   ========================================================================== */
+.aj-three-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.felt-table-surface > main,
+.felt-table-surface > div.border-t {
+  position: relative;
+  z-index: 1;
+}
+
+.aj-hidden-selector {
+  display: none !important;
+}
+
+.aj-lobby-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.aj-info-tile {
+  padding: 0.6rem 0.72rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--aj-rim-border);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.045), rgba(0, 0, 0, 0.22));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.aj-info-tile:hover {
+  transform: translateY(-1px);
+  border-color: var(--aj-accent);
+}
+
+.aj-info-head {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.aj-info-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 9999px;
+  background: rgba(16, 185, 129, 0.16);
+  color: var(--aj-accent);
+  font-size: 0.68rem;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.aj-info-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #cbd5e1;
+}
+
+.aj-info-val {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #f8fafc;
+  line-height: 1.25;
+}
+
+@media (max-width: 420px) {
+  .aj-lobby-info {
+    gap: 0.42rem;
+  }
+
+  .aj-info-tile {
+    padding: 0.5rem 0.58rem;
+  }
+
+  .aj-info-label {
+    font-size: 0.62rem;
+  }
+
+  .aj-info-val {
+    font-size: 0.7rem;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .aj-lobby-info {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  .aj-info-tile {
+    padding: 0.42rem 0.5rem;
+  }
+}
+
+/* Celebrations & Winner Highlights */
+@keyframes ajPopCelebrate {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(10px);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.015) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes ajGoldPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(251, 191, 36, 0.45),
+      0 14px 40px rgba(0, 0, 0, 0.5),
+      0 0 28px rgba(251, 191, 36, 0.22);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(251, 191, 36, 0.75),
+      0 18px 46px rgba(0, 0, 0, 0.55),
+      0 0 42px rgba(251, 191, 36, 0.38);
+  }
+}
+
+.aj-celebrate-card {
+  animation: ajPopCelebrate 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  border-color: rgba(251, 191, 36, 0.45) !important;
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.55),
+    0 0 28px rgba(16, 185, 129, 0.2) !important;
+}
+
+.aj-round-winner-row {
+  border-color: rgba(251, 191, 36, 0.55) !important;
+  background: linear-gradient(90deg, rgba(251, 191, 36, 0.16), rgba(16, 185, 129, 0.12)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.aj-round-winner-row::before {
+  content: "🏆";
+  font-size: 0.9rem;
+  margin-right: 0.2rem;
+}
+
+.aj-celebrate-grand {
+  animation:
+    ajPopCelebrate 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+    ajGoldPulse 2.4s ease-in-out infinite;
+  border-color: rgba(251, 191, 36, 0.6) !important;
+}
+
+
+/* ==========================================================================
+   Clear "Yet to Drop a Card" Indicators & Slot Labels
+   ========================================================================== */
+.trick-slot-empty.aj-slot-next {
+  border-color: var(--aj-accent) !important;
+  background: rgba(16, 185, 129, 0.14) !important;
+  box-shadow:
+    inset 0 0 18px rgba(16, 185, 129, 0.2),
+    0 0 14px rgba(52, 211, 153, 0.25) !important;
+  color: #a7f3d0 !important;
+}
+
+.trick-slot-meta.aj-slot-expected-name {
+  opacity: 0.78 !important;
+  color: #cbd5e1 !important;
+  font-weight: 700 !important;
+  font-size: 0.62rem !important;
+  height: auto !important;
+  line-height: 1.1 !important;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trick-slot-meta.aj-slot-expected-name.is-next {
+  opacity: 1 !important;
+  color: #6ee7b7 !important;
+  font-weight: 800 !important;
+}
+
+[data-player-id].aj-seat-played {
+  opacity: 0.72;
+}
+
+[data-player-id].aj-seat-pending {
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.35);
+}
+
+[data-player-id].aj-seat-dropping {
+  box-shadow: 0 0 16px rgba(52, 211, 153, 0.45) !important;
+}
+
+.aj-yet-to-drop-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 9999px;
+  background: rgba(9, 14, 23, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  max-width: 100%;
+  margin-top: 0.15rem;
+}
+
+.aj-ytd-label {
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+}
+
+.aj-ytd-chip {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.08rem 0.42rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.aj-ytd-chip.is-current {
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.45);
+  font-weight: 800;
+}
+
+.aj-ytd-sep {
+  font-size: 0.62rem;
+  color: #64748b;
+}
+
+@media (max-width: 639px) {
+  .aj-yet-to-drop-bar {
+    padding: 0.16rem 0.48rem;
+    gap: 0.2rem;
+  }
+
+  .aj-ytd-label,
+  .aj-ytd-chip {
+    font-size: 0.6rem;
+  }
+
+  .trick-slot-meta.aj-slot-expected-name {
+    font-size: 0.56rem !important;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .aj-yet-to-drop-bar {
+    padding: 0.12rem 0.48rem;
+    margin-top: 0;
+  }
+}
+
+
+/* ==========================================================================
+   Dynamic Theme-Synced Buttons & Accents
+   ========================================================================== */
+:root {
+  --aj-btn-bg: #059669;
+  --aj-btn-hover: #10b981;
+  --aj-pill-bg: #34d399;
+  --aj-accent-tint: rgba(52, 211, 153, 0.18);
+}
+
+.felt-table-surface .bg-emerald-600 {
+  background-color: var(--aj-btn-bg) !important;
+  border-color: var(--aj-rim-border) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36), 0 0 18px var(--aj-accent-tint) !important;
+  transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.2s ease !important;
+}
+
+.felt-table-surface .bg-emerald-600:hover:not(:disabled),
+.felt-table-surface .hover\:bg-emerald-500:hover:not(:disabled) {
+  background-color: var(--aj-btn-hover) !important;
+}
+
+.felt-table-surface .bg-emerald-500.text-zinc-950 {
+  background-color: var(--aj-pill-bg) !important;
+  border-color: var(--aj-accent) !important;
+  color: #070b12 !important;
+}
+
+.aj-btn.is-active {
+  border-color: var(--aj-accent) !important;
+  background: var(--aj-accent-tint) !important;
+  color: #f8fafc !important;
+}
+
+.aj-theme-option.is-selected {
+  background: var(--aj-accent-tint) !important;
+  border-color: var(--aj-rim-border) !important;
+}
+
+.aj-theme-option.is-selected .aj-pill-state {
+  background: var(--aj-accent-tint) !important;
+  color: var(--aj-accent) !important;
+}
+
+.aj-info-icon {
+  background: var(--aj-accent-tint) !important;
+  color: var(--aj-accent) !important;
+}
+
+/* ==========================================================================
+   Card Faces Menu Controls
+   ========================================================================== */
+.aj-menu-heading {
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  padding: 0.2rem 0.5rem 0.15rem;
+}
+
+.aj-menu-divider {
+  height: 1px;
+  margin: 0.28rem 0.2rem;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.aj-card-mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.3rem;
+  padding: 0.15rem 0.1rem 0.1rem;
+}
+
+.aj-card-mode-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.45rem;
+  border-radius: 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e2e8f0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.aj-card-mode-btn:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.aj-card-mode-btn.is-selected {
+  background: var(--aj-accent-tint);
+  border-color: var(--aj-accent);
+  color: #ffffff;
+}
+
+.aj-card-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 0.1rem 0.26rem;
+  border-radius: 0.28rem;
+  font-size: 0.65rem;
+  line-height: 1;
+  font-weight: 900;
+}
+
+.aj-card-mini-light {
+  background: #ffffff;
+  border: 1px solid #d4d4d8;
+}
+
+.aj-card-mini-light span:first-child {
+  color: #dc2626;
+}
+
+.aj-card-mini-light span:last-child {
+  color: #09090b;
+}
+
+.aj-card-mini-dark {
+  background: #080a10;
+  border: 1px solid rgba(226, 232, 240, 0.35);
+}
+
+.aj-card-mini-dark span:first-child {
+  color: #4a8dff;
+}
+
+.aj-card-mini-dark span:last-child {
+  color: #f2f5fa;
+}
+
+/* ==========================================================================
+   Card Face Modes: White (Classic) vs Dark (Black + Midnight Blue & Silver-White)
+   ========================================================================== */
+
+/* LIGHT / WHITE CARDS */
+html[data-aj-cards="light"] button[data-playable="true"],
+html[data-aj-cards="light"] button[data-playable="false"].bg-white {
+  background-color: #ffffff !important;
+  border-color: #e4e4e7 !important;
+}
+
+html[data-aj-cards="light"] button[data-playable="false"].bg-slate-400 {
+  background-color: #cbd5e1 !important;
+  border-color: #94a3b8 !important;
+}
+
+/* Hearts & Diamonds -> Red; Spades & Clubs -> Black */
+html[data-aj-cards="light"] button[data-playable] .text-rose-600,
+html[data-aj-cards="light"] button[data-playable] .text-blue-600,
+html[data-aj-cards="light"] nav .bg-white .text-rose-600,
+html[data-aj-cards="light"] nav .bg-white .text-blue-600 {
+  color: #dc2626 !important;
+}
+
+html[data-aj-cards="light"] button[data-playable] .text-emerald-600,
+html[data-aj-cards="light"] button[data-playable] .text-zinc-950,
+html[data-aj-cards="light"] nav .bg-white .text-emerald-700,
+html[data-aj-cards="light"] nav .bg-white .text-zinc-950 {
+  color: #09090b !important;
+}
+
+/* DARK THEME CARDS */
+html[data-aj-cards="dark"] button[data-playable="true"],
+html[data-aj-cards="dark"] button[data-playable="false"].bg-white {
+  background: linear-gradient(160deg, #10131c 0%, #07090e 100%) !important;
+  border-color: rgba(226, 232, 240, 0.28) !important;
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-aj-cards="dark"] button[data-playable="true"] {
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(241, 245, 249, 0.35),
+    0 0 14px var(--aj-accent-tint) !important;
+}
+
+html[data-aj-cards="dark"] button[data-playable="false"].bg-slate-400 {
+  background: linear-gradient(160deg, #1a1f2b 0%, #11141d 100%) !important;
+  border-color: rgba(148, 163, 184, 0.2) !important;
+  filter: brightness(0.76) saturate(0.75) !important;
+}
+
+/* Hearts & Diamonds -> Midnight Cobalt Blue (clear on black) */
+html[data-aj-cards="dark"] button[data-playable] .text-rose-600,
+html[data-aj-cards="dark"] button[data-playable] .text-blue-600,
+html[data-aj-cards="dark"] nav .bg-white .text-rose-600,
+html[data-aj-cards="dark"] nav .bg-white .text-blue-600 {
+  color: #4a8dff !important;
+  text-shadow: 0 0 10px rgba(30, 64, 175, 0.55);
+}
+
+/* Spades & Clover (Clubs) -> Silver-White leaning bright white */
+html[data-aj-cards="dark"] button[data-playable] .text-emerald-600,
+html[data-aj-cards="dark"] button[data-playable] .text-zinc-950,
+html[data-aj-cards="dark"] nav .bg-white .text-emerald-700,
+html[data-aj-cards="dark"] nav .bg-white .text-zinc-950 {
+  color: #f3f6fc !important;
+  text-shadow: 0 0 8px rgba(203, 213, 225, 0.25);
+}
+
+/* Header Cut-Card mini badge in Dark Card Mode */
+html[data-aj-cards="dark"] nav .bg-white {
+  background-color: #080a10 !important;
+  border: 1px solid rgba(226, 232, 240, 0.32) !important;
+}
+
+
+/* ==========================================================================
+   Clearly Greyed-Out / Phased-Off Forbidden Hook Bid Button
+   ========================================================================== */
+.felt-table-surface button:disabled[title^="Hook rule:"] {
+  opacity: 0.24 !important;
+  background: rgba(39, 39, 42, 0.45) !important;
+  border-color: rgba(113, 113, 122, 0.3) !important;
+  color: rgba(161, 161, 170, 0.72) !important;
+  filter: grayscale(1) !important;
+  text-decoration: line-through !important;
+  box-shadow: none !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+
+/* ==========================================================================
+   Full-UI Color Sync & Gentle Ambient Pulse
+   ========================================================================== */
+:root {
+  --aj-accent-deep: rgba(16, 185, 129, 0.22);
+  --aj-glow-b-hex: #fbbf24;
+}
+
+@keyframes ajUiPulse {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 28px rgba(0, 0, 0, 0.3),
+      0 0 0 1px var(--aj-rim-border),
+      0 10px 28px rgba(0, 0, 0, 0.34),
+      0 0 18px var(--aj-accent-tint);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 28px rgba(0, 0, 0, 0.25),
+      0 0 0 1px var(--aj-accent),
+      0 12px 34px rgba(0, 0, 0, 0.42),
+      0 0 32px var(--aj-accent-tint);
+  }
+}
+
+/* Sync UI emerald/teal accent text, borders, badges & gradient strips */
+.felt-table-surface .text-emerald-400,
+.felt-table-surface .text-emerald-300,
+.felt-table-surface .text-emerald-200 {
+  color: var(--aj-accent) !important;
+}
+
+.felt-table-surface .border-emerald-500\/20,
+.felt-table-surface .border-emerald-500\/25,
+.felt-table-surface .border-emerald-500\/30,
+.felt-table-surface .border-emerald-500\/35,
+.felt-table-surface .border-emerald-500\/40,
+.felt-table-surface .border-emerald-500\/50,
+.felt-table-surface .border-emerald-500\/60,
+.felt-table-surface .border-emerald-500\/70,
+.felt-table-surface .border-emerald-500,
+.felt-table-surface .border-emerald-400 {
+  border-color: var(--aj-accent) !important;
+}
+
+.felt-table-surface .bg-emerald-500\/10,
+.felt-table-surface .bg-emerald-500\/15,
+.felt-table-surface .bg-emerald-500\/20,
+.felt-table-surface .bg-emerald-500\/25 {
+  background-color: var(--aj-accent-tint) !important;
+}
+
+.felt-table-surface .bg-emerald-950\/30,
+.felt-table-surface .bg-emerald-950\/40,
+.felt-table-surface .bg-emerald-950\/60,
+.felt-table-surface .bg-emerald-950\/95 {
+  background-color: var(--aj-accent-deep) !important;
+}
+
+.felt-table-surface .bg-emerald-400 {
+  background-color: var(--aj-accent) !important;
+}
+
+/* Lobby hero gradient title & card top accent bars */
+.felt-table-surface > main:not(.overflow-hidden) h2 {
+  background-image: linear-gradient(
+    90deg,
+    var(--aj-accent) 0%,
+    #f8fafc 48%,
+    var(--aj-glow-b-hex) 100%
+  ) !important;
+  text-shadow: 0 4px 28px var(--aj-accent-tint) !important;
+}
+
+.felt-table-surface .h-1\.5.bg-gradient-to-r,
+.felt-table-surface .h-2.bg-gradient-to-r,
+.felt-table-surface .h-1.bg-gradient-to-r {
+  background-image: linear-gradient(
+    90deg,
+    var(--aj-glow-b-hex),
+    var(--aj-accent),
+    var(--aj-btn-hover)
+  ) !important;
+}
+
+/* Gentle breathing pulse on lobby cards, active table arena, and active controls */
+.felt-table-surface > main:not(.overflow-hidden) > div.rounded-xl,
+.felt-table-surface > main:not(.overflow-hidden) > div[class*="bg-card/90"],
+.felt-table-surface > main.overflow-hidden > div:nth-child(2),
+.felt-table-surface .trick-area-turn-active,
+.felt-table-surface [data-player-id].aj-seat-dropping {
+  animation: ajUiPulse 4.5s ease-in-out infinite;
+}
+
+.felt-table-surface > nav .border-border\/80:hover,
+.felt-table-surface > main .border-border\/80:hover {
+  border-color: var(--aj-rim-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .felt-table-surface > main:not(.overflow-hidden) > div.rounded-xl,
+  .felt-table-surface > main:not(.overflow-hidden) > div[class*="bg-card/90"],
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2),
+  .felt-table-surface .trick-area-turn-active,
+  .felt-table-surface [data-player-id].aj-seat-dropping {
+    animation: none;
+  }
+}
+
+
+/* ==========================================================================
+   Live Scoreboard Button & Popover (Hover on Desktop, Toggle on Mobile)
+   ========================================================================== */
+.aj-score-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.aj-score-panel {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  z-index: 85;
+  width: 19.5rem;
+  max-width: calc(100vw - 1.5rem);
+  max-height: 75dvh;
+  overflow-y: auto;
+  padding: 0.65rem;
+  border-radius: 1rem;
+  border: 1px solid var(--aj-rim-border);
+  background: rgba(8, 13, 21, 0.96);
+  backdrop-filter: blur(18px);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.62),
+    0 0 24px var(--aj-accent-tint);
+  display: none;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.aj-score-panel.is-open {
+  display: flex;
+  animation: ajPopCelebrate 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.aj-score-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.38rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.aj-score-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.aj-score-title {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #f8fafc;
+  letter-spacing: 0.01em;
+}
+
+.aj-score-round {
+  font-size: 0.64rem;
+  font-weight: 800;
+  padding: 0.12rem 0.42rem;
+  border-radius: 9999px;
+  background: var(--aj-accent-tint);
+  color: var(--aj-accent);
+  border: 1px solid var(--aj-rim-border);
+  white-space: nowrap;
+}
+
+.aj-score-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #94a3b8;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.aj-score-close:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.aj-score-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.aj-score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.42rem 0.52rem;
+  border-radius: 0.7rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.aj-score-row.is-me {
+  background: var(--aj-accent-tint);
+  border-color: var(--aj-rim-border);
+}
+
+.aj-score-row.is-turn {
+  box-shadow: inset 2px 0 0 var(--aj-accent);
+}
+
+.aj-score-left {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.aj-score-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  font-size: 0.66rem;
+  font-weight: 900;
+  background: rgba(255, 255, 255, 0.09);
+  color: #cbd5e1;
+  flex-shrink: 0;
+}
+
+.aj-score-rank.rank-1 {
+  background: rgba(251, 191, 36, 0.22);
+  color: #fde047;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+}
+
+.aj-score-rank.rank-2 {
+  background: rgba(203, 213, 225, 0.18);
+  color: #e2e8f0;
+}
+
+.aj-score-rank.rank-3 {
+  background: rgba(217, 119, 6, 0.2);
+  color: #fdba74;
+}
+
+.aj-score-name {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #f8fafc;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aj-score-tag {
+  font-size: 0.58rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 0.08rem 0.32rem;
+  border-radius: 9999px;
+  background: var(--aj-pill-bg);
+  color: #070b12;
+  flex-shrink: 0;
+}
+
+.aj-score-tag.is-ai {
+  background: rgba(59, 130, 246, 0.22);
+  color: #93c5fd;
+  border: 1px solid rgba(96, 165, 250, 0.35);
+}
+
+.aj-score-right {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.aj-score-bid {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.1rem 0.38rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #cbd5e1;
+}
+
+.aj-score-bid.is-exact {
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+}
+
+.aj-score-bid.is-under {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+}
+
+.aj-score-bid.is-over {
+  background: rgba(244, 63, 94, 0.18);
+  color: #fda4af;
+}
+
+.aj-score-pts {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.76rem;
+  font-weight: 900;
+  color: #ffffff;
+  min-width: 3.1rem;
+  text-align: right;
+}
+
+.aj-score-footer {
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: #94a3b8;
+  text-align: center;
+  padding-top: 0.28rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .aj-score-close {
+    display: none;
+  }
+}
+
+@media (max-width: 639px), (orientation: landscape) and (max-height: 540px) {
+  .aj-score-panel {
+    position: fixed;
+    top: calc(2.9rem + env(safe-area-inset-top));
+    left: 0.65rem;
+    right: 0.65rem;
+    width: auto;
+    max-width: 24rem;
+    margin-inline: auto;
+    max-height: 70dvh;
+  }
+
+  .felt-table-surface > nav .w-36 {
+    max-width: 4.5rem !important;
+  }
+}
+
+html.aj-force-landscape .aj-score-panel {
+  position: fixed;
+  top: 2.6rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  width: auto;
+  max-width: 24rem;
+  margin-inline: auto;
+  max-height: 72%;
+}
+
+
+/* ==========================================================================
+   Footer "Made & Left in Bid" Progress Pill
+   ========================================================================== */
+.aj-my-progress {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.52rem;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.aj-my-progress.is-need {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.42);
+  color: #fcd34d;
+}
+
+.aj-my-progress.is-hit {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #6ee7b7;
+}
+
+.aj-my-progress.is-over {
+  background: rgba(244, 63, 94, 0.18);
+  border-color: rgba(244, 63, 94, 0.45);
+  color: #fda4af;
+}
+
+@media (max-width: 639px) {
+  .felt-table-surface > footer {
+    gap: 0.3rem !important;
+    padding-left: max(0.45rem, env(safe-area-inset-left)) !important;
+    padding-right: max(0.45rem, env(safe-area-inset-right)) !important;
+  }
+
+  .felt-table-surface > footer > div:last-child {
+    gap: 0.28rem !important;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  /* Keep footer crisp on 360px phones while keeping Made/Left & Score clear */
+  .felt-table-surface > footer > div:last-child:has(.aj-my-progress) > .rounded-full:first-child {
+    display: none;
+  }
+
+  .aj-my-progress {
+    font-size: 0.65rem;
+    padding: 0.14rem 0.44rem;
+  }
+}
+
+
+/* ==========================================================================
+   Screenshot-Verified Fixes: Navbar Trump Pill & Mobile Landscape Spacing
+   ========================================================================== */
+.felt-table-surface > nav > div:nth-child(2) > div {
+  white-space: nowrap !important;
+  flex-wrap: nowrap !important;
+}
+
+@media (max-width: 767px), (orientation: landscape) and (max-height: 540px) {
+  /* Hide redundant navbar player-name pill during active gameplay (seat bar shows your name) */
+  .felt-table-surface:has([data-player-id]) > nav > div:nth-child(3) > div:first-child {
+    display: none !important;
+  }
+
+  .felt-table-surface > nav > div:nth-child(2) > div {
+    padding: 0.18rem 0.45rem !important;
+    font-size: 0.66rem !important;
+    gap: 0.25rem !important;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .felt-table-surface > nav .aj-btn-label {
+    display: none;
+  }
+
+@media (orientation: landscape) and (max-height: 540px) {
+  /* Keep center arena spacers tight in short landscape so Yet-to-Drop never clips */
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) [class*="min-h-[30px]"] {
+    min-height: 2px !important;
+    flex: 0 1 4px !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) > div {
+    justify-content: center !important;
+    gap: 0.25rem !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .aj-yet-to-drop-bar {
+    margin-top: 0.1rem !important;
+  }
+}
