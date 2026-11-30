@@ -949,10 +949,12 @@ html.aj-force-landscape .aj-btn-label {
 }
 
 .aj-celebrate-grand {
-  animation:
-    ajPopCelebrate 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards,
-    ajGoldPulse 2.4s ease-in-out infinite;
-  border-color: rgba(251, 191, 36, 0.6) !important;
+  animation: ajPopCelebrate 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  border-color: rgba(251, 191, 36, 0.65) !important;
+  box-shadow:
+    0 0 0 1px rgba(251, 191, 36, 0.55),
+    0 16px 42px rgba(0, 0, 0, 0.52),
+    0 0 32px rgba(251, 191, 36, 0.3);
 }
 
 
@@ -1007,9 +1009,8 @@ html.aj-force-landscape .aj-btn-label {
   gap: 0.28rem;
   padding: 0.22rem 0.65rem;
   border-radius: 9999px;
-  background: rgba(9, 14, 23, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(8px);
+  background: rgba(9, 14, 23, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   max-width: 100%;
   margin-top: 0.15rem;
 }
@@ -1386,13 +1387,25 @@ html[data-aj-cards="dark"] nav .bg-white {
   ) !important;
 }
 
-/* Gentle breathing pulse on lobby cards, active table arena, and active controls */
+/* Static subtle glow on lobby cards, active table arena, and active controls (zero idle box-shadow repaint) */
 .felt-table-surface > main:not(.overflow-hidden) > div.rounded-xl,
 .felt-table-surface > main:not(.overflow-hidden) > div[class*="bg-card/90"],
 .felt-table-surface > main.overflow-hidden > div:nth-child(2),
 .felt-table-surface .trick-area-turn-active,
 .felt-table-surface [data-player-id].aj-seat-dropping {
-  animation: ajUiPulse 4.5s ease-in-out infinite;
+  box-shadow:
+    inset 0 0 28px rgba(0, 0, 0, 0.28),
+    0 0 0 1px var(--aj-rim-border),
+    0 10px 28px rgba(0, 0, 0, 0.36),
+    0 0 20px var(--aj-accent-tint);
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .felt-table-surface > nav {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(9, 13, 20, 0.92) !important;
+  }
 }
 
 .felt-table-surface > nav .border-border\/80:hover,
@@ -1908,7 +1921,13 @@ html.aj-force-landscape .aj-score-panel {
 
 .aj-net-btn.is-warn .aj-net-dot {
   background: #fbbf24;
-  animation: ajGoldPulse 1.2s ease-in-out infinite;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.65);
+  animation: ajDotPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes ajDotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
 }
 
 .aj-net-btn.is-offline {
