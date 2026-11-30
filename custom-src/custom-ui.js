@@ -739,14 +739,10 @@ function syncNetworkStatusUi(wrap) {
     netBtn.classList.remove('is-p2p', 'is-relay', 'is-warn', 'is-offline');
     const dotEl = netBtn.querySelector('.aj-net-dot');
     const lblEl = netBtn.querySelector('.aj-btn-label');
-    if (mode === 'p2p') {
+    if (mode === 'server' || mode === 'p2p') {
       netBtn.classList.add('is-p2p');
-      netBtn.title = `Direct P2P connected (${peers} peer${peers === 1 ? '' : 's'}) · Tap to re-sync`;
-      if (lblEl) lblEl.textContent = peers > 0 ? `P2P (${peers})` : 'P2P';
-    } else if (mode === 'relay') {
-      netBtn.classList.add('is-relay');
-      netBtn.title = 'Connected via MQTT relay · Tap to reconnect P2P';
-      if (lblEl) lblEl.textContent = 'Relay';
+      netBtn.title = `Server connected (${peers} peer${peers === 1 ? '' : 's'}) · Tap to re-sync`;
+      if (lblEl) lblEl.textContent = peers > 0 ? `Server (${peers})` : 'Server';
     } else if (mode === 'connecting') {
       netBtn.classList.add('is-warn');
       netBtn.title = 'Connecting to table... Tap to retry';
