@@ -2915,3 +2915,318 @@ html[data-aj-cards="dark"] .aj-cut-chip.is-red {
 .aj-tour-ok:hover {
   filter: brightness(1.1);
 }
+
+/* ==========================================================================
+   Beautification: Navbar Logo, Cut Pill, Hand Card Lift, Trick Table & Lobby
+   ========================================================================== */
+
+/* 1. Brand Logo Chip + Unified Navbar Pill Heights */
+.felt-table-surface > nav > div:nth-child(1) > span:first-child {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.34rem;
+  height: 1.85rem;
+  padding: 0 0.56rem 0 0.42rem;
+  border-radius: 9999px;
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(7, 11, 20, 0.94));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 4px 12px rgba(0, 0, 0, 0.32);
+}
+
+.felt-table-surface > nav > div:nth-child(1) > span:first-child > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.18rem;
+  height: 1.18rem;
+  border-radius: 0.4rem;
+  background: var(--aj-accent-tint, rgba(16, 185, 129, 0.2));
+  border: 1px solid var(--aj-rim-border, rgba(52, 211, 153, 0.4));
+  color: var(--aj-accent, #34d399) !important;
+  font-size: 0.78rem !important;
+  line-height: 1;
+  text-shadow: 0 0 8px rgba(52, 211, 153, 0.55);
+}
+
+.felt-table-surface > nav > div:nth-child(1) > span:first-child > span:last-child {
+  background: linear-gradient(180deg, #ffffff 10%, #cbd5e1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.felt-table-surface > nav button[title="Click to view rules"] > span {
+  height: 1.85rem !important;
+  padding: 0 0.58rem !important;
+  background: rgba(15, 23, 42, 0.82) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 4px 12px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* 2. Refined Top-Bar Cut Suit Pill (Replaces Muddy Amber with Crisp Suit Card Badge) */
+.felt-table-surface > nav > div:nth-child(2) > div {
+  height: 1.85rem !important;
+  padding: 0 0.34rem 0 0.62rem !important;
+  gap: 0.38rem !important;
+  border-radius: 9999px !important;
+  background: linear-gradient(145deg, rgba(13, 19, 32, 0.94), rgba(8, 12, 22, 0.96)) !important;
+  border: 1px solid rgba(251, 191, 36, 0.42) !important;
+  color: #f8fafc !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 4px 14px rgba(0, 0, 0, 0.35),
+    0 0 12px rgba(251, 191, 36, 0.12) !important;
+}
+
+.felt-table-surface[data-aj-cut-suit="none"] > nav > div:nth-child(2) > div {
+  border-color: rgba(148, 163, 184, 0.35) !important;
+  color: #cbd5e1 !important;
+  padding: 0 0.65rem !important;
+}
+
+.felt-table-surface > nav > div:nth-child(2) > div > span:first-child {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.36rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #e2e8f0;
+}
+
+/* Suit mini playing-card chip inside Cut pill */
+.felt-table-surface[data-aj-cut-suit]:not([data-aj-cut-suit="none"]) > nav > div:nth-child(2) > div > span:first-child > span:last-child {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 1.24rem;
+  height: 1.24rem;
+  border-radius: 0.36rem;
+  font-size: 0.86rem !important;
+  font-weight: 900;
+  line-height: 1;
+  background: #ffffff;
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+}
+
+.felt-table-surface[data-aj-cut-suit="hearts"] > nav > div:nth-child(2) > div > span:first-child > span:last-child,
+.felt-table-surface[data-aj-cut-suit="diamonds"] > nav > div:nth-child(2) > div > span:first-child > span:last-child {
+  color: #dc2626 !important;
+}
+
+.felt-table-surface[data-aj-cut-suit="spades"] > nav > div:nth-child(2) > div > span:first-child > span:last-child,
+.felt-table-surface[data-aj-cut-suit="clubs"] > nav > div:nth-child(2) > div > span:first-child > span:last-child {
+  color: #09090b !important;
+}
+
+/* Match Cut chip to Dark Card Theme when active */
+html[data-aj-cards="dark"] .felt-table-surface[data-aj-cut-suit]:not([data-aj-cut-suit="none"]) > nav > div:nth-child(2) > div > span:first-child > span:last-child {
+  background: linear-gradient(155deg, #161c2a 0%, #090c14 100%);
+  border-color: rgba(226, 232, 240, 0.32);
+}
+
+html[data-aj-cards="dark"] .felt-table-surface[data-aj-cut-suit="hearts"] > nav > div:nth-child(2) > div > span:first-child > span:last-child,
+html[data-aj-cards="dark"] .felt-table-surface[data-aj-cut-suit="diamonds"] > nav > div:nth-child(2) > div > span:first-child > span:last-child {
+  color: #60a5fa !important;
+  text-shadow: 0 0 8px rgba(59, 130, 246, 0.5);
+}
+
+html[data-aj-cards="dark"] .felt-table-surface[data-aj-cut-suit="spades"] > nav > div:nth-child(2) > div > span:first-child > span:last-child,
+html[data-aj-cards="dark"] .felt-table-surface[data-aj-cut-suit="clubs"] > nav > div:nth-child(2) > div > span:first-child > span:last-child {
+  color: #f8fafc !important;
+}
+
+@media (max-width: 639px), (orientation: landscape) and (max-height: 540px) {
+  .felt-table-surface > nav > div:nth-child(1) {
+    gap: 0.24rem !important;
+  }
+
+  .felt-table-surface > nav > div:nth-child(1) > span:first-child {
+    height: 1.58rem;
+    padding: 0 0.42rem 0 0.28rem;
+    gap: 0.24rem;
+    font-size: 0.72rem !important;
+  }
+
+  .felt-table-surface > nav > div:nth-child(1) > span:first-child > span:first-child {
+    width: 1.04rem;
+    height: 1.04rem;
+    font-size: 0.68rem !important;
+  }
+
+  .felt-table-surface > nav button[title="Click to view rules"] > span {
+    height: 1.58rem !important;
+    padding: 0 0.44rem !important;
+    font-size: 0.66rem !important;
+  }
+
+  .felt-table-surface > nav > div:nth-child(2) > div {
+    height: 1.58rem !important;
+    padding: 0 0.24rem 0 0.46rem !important;
+    gap: 0.26rem !important;
+  }
+
+  .felt-table-surface > nav > div:nth-child(2) > div > span:first-child {
+    font-size: 0.65rem;
+    gap: 0.24rem;
+  }
+
+  .felt-table-surface[data-aj-cut-suit]:not([data-aj-cut-suit="none"]) > nav > div:nth-child(2) > div > span:first-child > span:last-child {
+    width: 1.06rem;
+    height: 1.06rem;
+    font-size: 0.74rem !important;
+  }
+}
+
+/* 3. Hand Readability: Playable Lift + Unclipped Star Cut Badge */
+.felt-table-surface > main.overflow-hidden > div:nth-child(3) .card-fan-scroll > div {
+  padding-top: 8px !important;
+  padding-bottom: 4px !important;
+}
+
+.felt-table-surface > main.overflow-hidden > div:nth-child(3) button[data-playable="true"] {
+  transform: translateY(-5px);
+  box-shadow:
+    0 10px 22px rgba(0, 0, 0, 0.5),
+    0 0 0 1.5px var(--aj-accent, #34d399),
+    0 0 14px var(--aj-accent-tint, rgba(16, 185, 129, 0.28)) !important;
+}
+
+.felt-table-surface > main.overflow-hidden > div:nth-child(3) button[data-playable="true"]:hover {
+  transform: translateY(-9px);
+}
+
+.felt-table-surface > main.overflow-hidden > div:nth-child(3) button[data-playable="false"] {
+  filter: brightness(0.75) saturate(0.78);
+}
+
+/* Tuck Cut card badge beneath top-left rank+suit with crisp star glyph */
+.felt-table-surface button[data-playable] > span.bg-amber-500 {
+  top: 27px !important;
+  bottom: auto !important;
+  left: 3px !important;
+  width: 13px !important;
+  height: 13px !important;
+  font-size: 0 !important;
+  line-height: 1 !important;
+  background: linear-gradient(135deg, #fde047, #f59e0b) !important;
+  border: 1px solid rgba(120, 53, 15, 0.45) !important;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35) !important;
+}
+
+.felt-table-surface button[data-playable] > span.bg-amber-500::after {
+  content: "\2605";
+  font-size: 8.5px;
+  font-weight: 900;
+  color: #451a03;
+  line-height: 1;
+}
+
+@media (max-width: 639px) {
+  .felt-table-surface button[data-playable] > span.bg-amber-500 {
+    top: 24px !important;
+    left: 2.5px !important;
+    width: 12px !important;
+    height: 12px !important;
+  }
+
+  .felt-table-surface button[data-playable] > span.bg-amber-500::after {
+    font-size: 7.5px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .felt-table-surface button[data-playable] > span.bg-amber-500 {
+    top: 20px !important;
+    left: 2px !important;
+    width: 11px !important;
+    height: 11px !important;
+  }
+}
+
+/* 4. Subtle Center Felt Medallion Sheen & Trick Cards Depth / Winner Highlight */
+.felt-table-surface > main.overflow-hidden > div:nth-child(2)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle 16rem at 50% 48%, rgba(255, 255, 255, 0.032) 0%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.felt-table-surface > main.overflow-hidden > div:nth-child(2) > * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes ajCardLand {
+  0% { opacity: 0.65; transform: scale(0.9) translateY(-6px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.felt-table-surface .trick-slot button[data-playable] {
+  box-shadow:
+    0 10px 22px rgba(0, 0, 0, 0.48),
+    inset 0 0 0 1px rgba(15, 23, 42, 0.08) !important;
+  animation: ajCardLand 0.16s ease-out;
+}
+
+.felt-table-surface .trick-slot.aj-trick-winning {
+  position: relative;
+}
+
+.felt-table-surface .trick-slot.aj-trick-winning button[data-playable] {
+  box-shadow:
+    0 0 0 2px var(--aj-accent, #34d399),
+    0 0 20px rgba(52, 211, 153, 0.42),
+    0 12px 24px rgba(0, 0, 0, 0.55) !important;
+}
+
+.felt-table-surface .trick-slot.aj-trick-winning::after {
+  content: "LEAD";
+  position: absolute;
+  top: -0.92rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.06rem 0.36rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, var(--aj-accent, #10b981), #059669);
+  color: #022c22;
+  font-size: 0.52rem;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.05em;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  z-index: 5;
+  pointer-events: none;
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .felt-table-surface .trick-slot.aj-trick-winning::after {
+    top: -0.68rem;
+    font-size: 0.45rem;
+    padding: 0.03rem 0.26rem;
+  }
+}
+
+/* Subtle court-card inner filigree box */
+.felt-table-surface button[data-playable] > div > span {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* 5. Lobby & Home Focus Polish */
+.felt-table-surface > main:not(.overflow-hidden) > div {
+  overflow: hidden;
+}
+
+.felt-table-surface > main:not(.overflow-hidden):has(input[placeholder*="name" i]:placeholder-shown) > div:last-of-type {
+  opacity: 0.78;
+  transition: opacity 0.2s ease;
+}
