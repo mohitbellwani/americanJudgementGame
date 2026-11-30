@@ -84,44 +84,126 @@ const AURORA_STOPS = [
 ];
 
 const THEMES = [
-  {
-    id: 'aurora',
-    name: 'Aurora Flow',
-    swatch: 'linear-gradient(135deg, #10b981, #38bdf8 50%, #c084fc)',
-    palette: null,
-  },
-  {
-    id: 'emerald',
-    name: 'Emerald Casino',
-    swatch: 'linear-gradient(135deg, #144334, #34d399)',
-    palette: AURORA_STOPS[0],
-  },
-  {
-    id: 'midnight',
-    name: 'Midnight Velvet',
-    swatch: 'linear-gradient(135deg, #132c52, #38bdf8)',
-    palette: AURORA_STOPS[1],
-  },
-  {
-    id: 'crimson',
-    name: 'Crimson Club',
-    swatch: 'linear-gradient(135deg, #4a1622, #fbbf24)',
-    palette: AURORA_STOPS[3],
-  },
-  {
-    id: 'obsidian',
-    name: 'Obsidian Gold',
-    swatch: 'linear-gradient(135deg, #1d222c, #fbbf24)',
-    palette: AURORA_STOPS[4],
-  },
+  { id: 'aurora', name: 'Aurora Flow', swatch: 'linear-gradient(135deg, #10b981, #38bdf8 50%, #c084fc)', palette: null },
+  { id: 'emerald', name: 'Emerald Casino', swatch: 'linear-gradient(135deg, #144334, #34d399)', palette: AURORA_STOPS[0] },
+  { id: 'midnight', name: 'Midnight Velvet', swatch: 'linear-gradient(135deg, #132c52, #38bdf8)', palette: AURORA_STOPS[1] },
+  { id: 'crimson', name: 'Crimson Club', swatch: 'linear-gradient(135deg, #4a1622, #fbbf24)', palette: AURORA_STOPS[3] },
+  { id: 'obsidian', name: 'Obsidian Gold', swatch: 'linear-gradient(135deg, #1d222c, #fbbf24)', palette: AURORA_STOPS[4] },
 ];
 
 let currentTheme = localStorage.getItem(THEME_KEY) || 'aurora';
 if (!THEMES.some((t) => t.id === currentTheme)) currentTheme = 'aurora';
-document.documentElement.dataset.ajTheme = currentTheme;
 
 let currentCardTheme = localStorage.getItem(CARD_THEME_KEY) === 'dark' ? 'dark' : 'light';
+
+let appliedCreatorSyncKey = null;
+
+function parseHashRoomAndTheme() {
+  const raw = (window.location.hash || '').replace(/^#/, '');
+  if (!raw) return { code: null, theme: null, cards: null };
+  const params = new URLSearchParams(raw);
+  const codeMatch = raw.match(/code=([A-Z0-9]{4,6})/i);
+  const code = codeMatch ? codeMatch[1].toUpperCase() : null;
+  const t = params.get('theme');
+  const c = params.get('cards');
+  return {
+    code,
+    theme: t && THEMES.some((item) => item.id === t) ? t : null,
+    cards: c === 'dark' || c === 'light' ? c : null,
+  };
+}
+
+function updateHostHashWithTheme() {
+  try {
+    const peer = window.__ajPeer;
+    if (!peer || !peer.isHost || !peer.roomCode) return;
+    const { code } = parseHashRoomAndTheme();
+    const roomCode = code || peer.roomCode;
+    if (!roomCode) return;
+    const targetHash = `#code=${roomCode}&theme=${encodeURIComponent(currentTheme)}&cards=${encodeURIComponent(currentCardTheme)}`;
+    if (window.location.hash !== targetHash && window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', targetHash);
+    }
+  } catch {}
+}
+
+function syncThemeFromHash() {
+  const { code, theme, cards } = parseHashRoomAndTheme();
+  if (!code) {
+    appliedCreatorSyncKey = null;
+    return;
+  }
+  if (theme) {
+    currentTheme = theme;
+    localStorage.setItem(THEME_KEY, theme);
+  }
+  if (cards) {
+    currentCardTheme = cards;
+    localStorage.setItem(CARD_THEME_KEY, cards);
+  }
+  if (theme || cards) {
+    document.documentElement.dataset.ajTheme = currentTheme;
+    document.documentElement.dataset.ajCards = currentCardTheme;
+    appliedCreatorSyncKey = `${code}:${currentTheme}:${currentCardTheme}`;
+  }
+}
+
+syncThemeFromHash();
+document.documentElement.dataset.ajTheme = currentTheme;
 document.documentElement.dataset.ajCards = currentCardTheme;
+
+function installInviteLinkThemeWrapper() {
+  if (typeof navigator === 'undefined' || !navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') return;
+  const origWriteText = navigator.clipboard.writeText.bind(navigator.clipboard);
+  if (origWriteText.__ajWrapped) return;
+  const wrapped = function (text) {
+    if (typeof text === 'string' && /#code=[A-Z0-9]{4,6}\b/i.test(text) && !/[&#]theme=/i.test(text)) {
+      text = `${text}&theme=${encodeURIComponent(currentTheme)}&cards=${encodeURIComponent(currentCardTheme)}`;
+    }
+    return origWriteText(text);
+  };
+  wrapped.__ajWrapped = true;
+  try {
+    navigator.clipboard.writeText = wrapped;
+  } catch {}
+}
+
+installInviteLinkThemeWrapper();
+
+window.__ajGetTheme = () => ({
+  ajTheme: currentTheme,
+  ajCardTheme: currentCardTheme,
+});
+
+window.__ajOnCreatorTheme = (remoteTheme, remoteCards, isExplicitChange) => {
+  const nextTheme = remoteTheme && THEMES.some((t) => t.id === remoteTheme) ? remoteTheme : null;
+  const nextCards = remoteCards === 'dark' || remoteCards === 'light' ? remoteCards : null;
+  if (!nextTheme && !nextCards) return;
+
+  const { code } = parseHashRoomAndTheme();
+  const roomCode = (window.__ajPeer && window.__ajPeer.roomCode) || code || 'room';
+  const sig = `${roomCode}:${nextTheme || currentTheme}:${nextCards || currentCardTheme}`;
+  if (!isExplicitChange && appliedCreatorSyncKey === sig) return;
+  appliedCreatorSyncKey = sig;
+
+  let changed = false;
+  if (nextTheme && nextTheme !== currentTheme) {
+    currentTheme = nextTheme;
+    document.documentElement.dataset.ajTheme = nextTheme;
+    localStorage.setItem(THEME_KEY, nextTheme);
+    changed = true;
+  }
+  if (nextCards && nextCards !== currentCardTheme) {
+    currentCardTheme = nextCards;
+    document.documentElement.dataset.ajCards = nextCards;
+    localStorage.setItem(CARD_THEME_KEY, nextCards);
+    changed = true;
+  }
+  if (changed) {
+    applyCssPalette(getInterpolatedPalette(performance.now() * 0.001));
+    syncControlsState();
+  }
+};
 
 const audio = createAudioEngine();
 
@@ -139,7 +221,6 @@ let prevBidChipCount = 0;
 let prevWasMyTurn = false;
 let prevWasMyBidTurn = false;
 
-// Reusable Three.js Color scratch objects for 0-allocation interpolation
 const cA = new Color();
 const cB = new Color();
 const cOut = new Color();
@@ -187,13 +268,11 @@ function getInterpolatedPalette(timeSec) {
     };
   }
 
-  // Smooth continuous Aurora Flow across all 5 palettes (~40s full loop)
   const total = AURORA_STOPS.length;
   const cyclePos = ((timeSec / 8) % total + total) % total;
   const idxA = Math.floor(cyclePos);
   const idxB = (idxA + 1) % total;
   const frac = cyclePos - idxA;
-  // Smoothstep easing for silky transitions
   const t = frac * frac * (3 - 2 * frac);
 
   const a = AURORA_STOPS[idxA];
@@ -309,9 +388,7 @@ async function toggleLandscapeOrFullscreen() {
       }
     } catch {}
     if (isFullscreenActive() && document.exitFullscreen) {
-      try {
-        await document.exitFullscreen();
-      } catch {}
+      try { await document.exitFullscreen(); } catch {}
     }
     return;
   }
@@ -323,9 +400,7 @@ async function toggleLandscapeOrFullscreen() {
       }
     } catch {}
     if (document.exitFullscreen) {
-      try {
-        await document.exitFullscreen();
-      } catch {}
+      try { await document.exitFullscreen(); } catch {}
     }
     syncControlsState();
     return;
@@ -333,13 +408,9 @@ async function toggleLandscapeOrFullscreen() {
 
   const root = document.documentElement;
   if (root.requestFullscreen) {
-    try {
-      await root.requestFullscreen({ navigationUI: 'hide' });
-    } catch {}
+    try { await root.requestFullscreen({ navigationUI: 'hide' }); } catch {}
   } else if (root.webkitRequestFullscreen) {
-    try {
-      root.webkitRequestFullscreen();
-    } catch {}
+    try { root.webkitRequestFullscreen(); } catch {}
   }
 
   if (onMobile && window.innerWidth <= window.innerHeight) {
@@ -367,6 +438,16 @@ async function toggleLandscapeOrFullscreen() {
   }
 }
 
+function broadcastHostThemeIfActive() {
+  updateHostHashWithTheme();
+  try {
+    const peer = window.__ajPeer;
+    if (peer && peer.isHost && peer.roomCode && typeof peer.broadcast === 'function') {
+      peer.broadcast({ type: 'aj_theme' }).catch(() => {});
+    }
+  } catch {}
+}
+
 function applyTheme(themeId) {
   currentTheme = themeId;
   document.documentElement.dataset.ajTheme = themeId;
@@ -374,6 +455,7 @@ function applyTheme(themeId) {
   openMenu = null;
   applyCssPalette(getInterpolatedPalette(performance.now() * 0.001));
   syncControlsState();
+  broadcastHostThemeIfActive();
 }
 
 function applyCardTheme(cardTheme) {
@@ -381,6 +463,7 @@ function applyCardTheme(cardTheme) {
   document.documentElement.dataset.ajCards = currentCardTheme;
   localStorage.setItem(CARD_THEME_KEY, currentCardTheme);
   syncControlsState();
+  broadcastHostThemeIfActive();
 }
 
 function createSvg(paths) {
@@ -399,93 +482,10 @@ function createSvg(paths) {
   return svg;
 }
 
-function syncControlsState() {
-  const wrap = document.querySelector('.aj-ui-controls');
-  if (!wrap) return;
-
-  const orientBtn = wrap.querySelector('[data-aj-action="landscape"]');
-  if (orientBtn) {
-    const mobile = isTouchOrSmallScreen();
-    const active =
-      forceLandscape ||
-      (mobile && isCurrentlyLandscape() && isFullscreenActive()) ||
-      (!mobile && isFullscreenActive());
-    orientBtn.classList.toggle('is-active', active);
-
-    const labelEl = orientBtn.querySelector('.aj-btn-label');
-    if (labelEl) {
-      if (mobile) {
-        labelEl.textContent =
-          forceLandscape || (isCurrentlyLandscape() && isFullscreenActive())
-            ? 'Portrait'
-            : 'Landscape';
-      } else {
-        labelEl.textContent = isFullscreenActive() ? 'Exit Full' : 'Fullscreen';
-      }
-    }
-    orientBtn.title = mobile
-      ? 'Toggle Landscape / Fullscreen Table'
-      : 'Toggle Fullscreen Table';
-  }
-
-  const audioBtn = wrap.querySelector('[data-aj-action="audio"]');
-  if (audioBtn) {
-    const anyOn = audio.isMusicEnabled() || audio.isSfxEnabled();
-    audioBtn.classList.toggle('is-active', anyOn);
-  }
-
-  const scoreWrap = wrap.querySelector('.aj-score-wrap');
-  const scoreBtn = wrap.querySelector('[data-aj-action="scores"]');
-  const scorePanel = wrap.querySelector('.aj-score-panel');
-  const hasActiveGame = document.querySelectorAll('.felt-table-surface [data-player-id]').length > 0;
-  if (scoreWrap) {
-    scoreWrap.style.display = hasActiveGame ? 'inline-flex' : 'none';
-    if (!hasActiveGame && openMenu === 'scores') {
-      openMenu = null;
-      hoverScoresOpen = false;
-    }
-  }
-  const scoresVisible = hasActiveGame && (openMenu === 'scores' || hoverScoresOpen);
-  if (scoreBtn) {
-    scoreBtn.classList.toggle('is-active', scoresVisible);
-    scoreBtn.setAttribute('aria-expanded', scoresVisible ? 'true' : 'false');
-  }
-  if (scorePanel) {
-    scorePanel.classList.toggle('is-open', scoresVisible);
-    if (scoresVisible) renderLiveScores(scorePanel);
-  }
-
-  const themeMenu = wrap.querySelector('.aj-theme-menu');
-  if (themeMenu) {
-    themeMenu.classList.toggle('is-open', openMenu === 'theme');
-    themeMenu.querySelectorAll('.aj-theme-option[data-theme-id]').forEach((opt) => {
-      opt.classList.toggle('is-selected', opt.dataset.themeId === currentTheme);
-    });
-    themeMenu.querySelectorAll('.aj-card-mode-btn').forEach((btn) => {
-      btn.classList.toggle('is-selected', btn.dataset.cardTheme === currentCardTheme);
-    });
-  }
-
-  const audioMenu = wrap.querySelector('.aj-audio-menu');
-  if (audioMenu) {
-    audioMenu.classList.toggle('is-open', openMenu === 'audio');
-    const mToggle = audioMenu.querySelector('[data-audio-toggle="music"]');
-    const sToggle = audioMenu.querySelector('[data-audio-toggle="sfx"]');
-    if (mToggle) {
-      mToggle.classList.toggle('is-selected', audio.isMusicEnabled());
-      mToggle.lastElementChild.textContent = audio.isMusicEnabled() ? 'ON' : 'OFF';
-    }
-    if (sToggle) {
-      sToggle.classList.toggle('is-selected', audio.isSfxEnabled());
-      sToggle.lastElementChild.textContent = audio.isSfxEnabled() ? 'ON' : 'OFF';
-    }
-  }
-}
-
 function getLocalPlayerName() {
   const nav = document.querySelector('.felt-table-surface > nav');
   if (!nav) return '';
-  const nameBadge = nav.querySelector('button[title], div[title]');
+  const nameBadge = nav.querySelector('button[title]:not([title="Click to view rules"]), div[title]');
   if (nameBadge) return (nameBadge.getAttribute('title') || '').trim();
   return (localStorage.getItem('cards_player_name') || '').trim();
 }
@@ -607,8 +607,8 @@ function renderLiveScores(panel) {
     bidPill.className = `aj-score-bid is-${p.bidState}`;
     if (p.bidState === 'under') {
       const tb = p.bidStat.match(/^(\d+)\s*\/\s*(\d+)$/);
-      const left = tb ? parseInt(tb[2], 10) - parseInt(tb[1], 10) : 0;
-      bidPill.textContent = `${p.bidStat} · ${left} left`;
+      const leftTricks = tb ? parseInt(tb[2], 10) - parseInt(tb[1], 10) : 0;
+      bidPill.textContent = `${p.bidStat} · ${leftTricks} left`;
     } else if (p.bidState === 'exact') {
       bidPill.textContent = `${p.bidStat} ✓`;
     } else if (p.bidState === 'over') {
@@ -637,9 +637,179 @@ function renderLiveScores(panel) {
   panel.appendChild(footer);
 }
 
+function syncControlsState() {
+  const wrap = document.querySelector('.aj-ui-controls');
+  if (!wrap) return;
+
+  const orientBtn = wrap.querySelector('[data-aj-action="landscape"]');
+  if (orientBtn) {
+    const mobile = isTouchOrSmallScreen();
+    const active =
+      forceLandscape ||
+      (mobile && isCurrentlyLandscape() && isFullscreenActive()) ||
+      (!mobile && isFullscreenActive());
+    orientBtn.classList.toggle('is-active', active);
+
+    const labelEl = orientBtn.querySelector('.aj-btn-label');
+    if (labelEl) {
+      if (mobile) {
+        labelEl.textContent =
+          forceLandscape || (isCurrentlyLandscape() && isFullscreenActive())
+            ? 'Portrait'
+            : 'Landscape';
+      } else {
+        labelEl.textContent = isFullscreenActive() ? 'Exit Full' : 'Fullscreen';
+      }
+    }
+    orientBtn.title = mobile ? 'Toggle Landscape / Fullscreen Table' : 'Toggle Fullscreen Table';
+  }
+
+  const audioBtn = wrap.querySelector('[data-aj-action="audio"]');
+  if (audioBtn) {
+    const anyOn = audio.isMusicEnabled() || audio.isSfxEnabled();
+    audioBtn.classList.toggle('is-active', anyOn);
+  }
+
+  const scoreWrap = wrap.querySelector('.aj-score-wrap');
+  const scoreBtn = wrap.querySelector('[data-aj-action="scores"]');
+  const scorePanel = wrap.querySelector('.aj-score-panel');
+  const hasActiveGame = document.querySelectorAll('.felt-table-surface [data-player-id]').length > 0;
+  if (scoreWrap) {
+    scoreWrap.style.display = hasActiveGame ? 'inline-flex' : 'none';
+    if (!hasActiveGame && openMenu === 'scores') {
+      openMenu = null;
+      hoverScoresOpen = false;
+    }
+  }
+  const scoresVisible = hasActiveGame && (openMenu === 'scores' || hoverScoresOpen);
+  if (scoreBtn) {
+    scoreBtn.classList.toggle('is-active', scoresVisible);
+    scoreBtn.setAttribute('aria-expanded', scoresVisible ? 'true' : 'false');
+  }
+  if (scorePanel) {
+    scorePanel.classList.toggle('is-open', scoresVisible);
+    if (scoresVisible) renderLiveScores(scorePanel);
+  }
+
+  const themeMenu = wrap.querySelector('.aj-theme-menu');
+  if (themeMenu) {
+    themeMenu.classList.toggle('is-open', openMenu === 'theme');
+    themeMenu.querySelectorAll('.aj-theme-option[data-theme-id]').forEach((opt) => {
+      opt.classList.toggle('is-selected', opt.dataset.themeId === currentTheme);
+    });
+    themeMenu.querySelectorAll('.aj-card-mode-btn').forEach((btn) => {
+      btn.classList.toggle('is-selected', btn.dataset.cardTheme === currentCardTheme);
+    });
+  }
+
+  const audioMenu = wrap.querySelector('.aj-audio-menu');
+  if (audioMenu) {
+    audioMenu.classList.toggle('is-open', openMenu === 'audio');
+    const mToggle = audioMenu.querySelector('[data-audio-toggle="music"]');
+    const sToggle = audioMenu.querySelector('[data-audio-toggle="sfx"]');
+    if (mToggle) {
+      mToggle.classList.toggle('is-selected', audio.isMusicEnabled());
+      mToggle.lastElementChild.textContent = audio.isMusicEnabled() ? 'ON' : 'OFF';
+    }
+    if (sToggle) {
+      sToggle.classList.toggle('is-selected', audio.isSfxEnabled());
+      sToggle.lastElementChild.textContent = audio.isSfxEnabled() ? 'ON' : 'OFF';
+    }
+  }
+
+  syncNetworkStatusUi(wrap);
+}
+
+function syncNetworkStatusUi(wrap) {
+  const root = document.querySelector('.felt-table-surface');
+  const netBtn = wrap.querySelector('[data-aj-action="reconnect"]');
+  const mode = (root && root.getAttribute('data-network-mode')) || 'unknown';
+  const peers = parseInt((root && root.getAttribute('data-peer-count')) || '0', 10) || 0;
+  const inRoom = Boolean(
+    (window.__ajPeer && window.__ajPeer.roomCode) || parseHashRoomAndTheme().code,
+  );
+  const humanSeats = root
+    ? [...root.querySelectorAll('[data-player-id]')].filter((el) => el.getAttribute('data-is-ai') !== 'true')
+    : [];
+  const isHost = Boolean(window.__ajPeer && window.__ajPeer.isHost);
+  const hasRemoteHumans = !isHost || humanSeats.length > 1 || peers > 0;
+
+  if (netBtn) {
+    netBtn.style.display = inRoom ? 'inline-flex' : 'none';
+    netBtn.classList.remove('is-p2p', 'is-relay', 'is-warn', 'is-offline');
+    const dotEl = netBtn.querySelector('.aj-net-dot');
+    const lblEl = netBtn.querySelector('.aj-btn-label');
+    if (mode === 'p2p') {
+      netBtn.classList.add('is-p2p');
+      netBtn.title = `Direct P2P connected (${peers} peer${peers === 1 ? '' : 's'}) · Tap to re-sync`;
+      if (lblEl) lblEl.textContent = peers > 0 ? `P2P (${peers})` : 'P2P';
+    } else if (mode === 'relay') {
+      netBtn.classList.add('is-relay');
+      netBtn.title = 'Connected via MQTT relay · Tap to reconnect P2P';
+      if (lblEl) lblEl.textContent = 'Relay';
+    } else if (mode === 'connecting') {
+      netBtn.classList.add('is-warn');
+      netBtn.title = 'Connecting to table... Tap to retry';
+      if (lblEl) lblEl.textContent = 'Syncing';
+    } else if (mode === 'disconnected') {
+      netBtn.classList.add('is-offline');
+      netBtn.title = 'Disconnected — Tap to Reconnect';
+      if (lblEl) lblEl.textContent = 'Reconnect';
+    } else {
+      netBtn.classList.add('is-relay');
+      netBtn.title = 'Tap to re-sync connection';
+      if (lblEl) lblEl.textContent = 'Sync';
+    }
+    if (dotEl) dotEl.setAttribute('data-mode', mode);
+  }
+
+  let banner = document.querySelector('.aj-reconnect-banner');
+  const showOfflineBanner = inRoom && hasRemoteHumans && mode === 'disconnected';
+  if (showOfflineBanner) {
+    if (!banner) {
+      banner = document.createElement('button');
+      banner.type = 'button';
+      banner.className = 'aj-reconnect-banner';
+      banner.textContent = '⚠ Connection lost — Tap to Reconnect';
+      banner.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof window.__ajForceReconnect === 'function') {
+          window.__ajForceReconnect();
+          showToast('Reconnecting to table...');
+        }
+      });
+      (root || document.body).appendChild(banner);
+    }
+  } else if (banner) {
+    banner.remove();
+  }
+}
+
 function buildControls() {
   const wrap = document.createElement('div');
   wrap.className = 'aj-ui-controls';
+
+  // Live Connection / Reconnect Button (shown when in a room)
+  const netBtn = document.createElement('button');
+  netBtn.type = 'button';
+  netBtn.className = 'aj-btn aj-net-btn';
+  netBtn.dataset.ajAction = 'reconnect';
+  netBtn.style.display = 'none';
+  netBtn.setAttribute('aria-label', 'Connection status and reconnect');
+  const netDot = document.createElement('span');
+  netDot.className = 'aj-net-dot';
+  const netLabel = document.createElement('span');
+  netLabel.className = 'aj-btn-label';
+  netLabel.textContent = 'Sync';
+  netBtn.append(netDot, netLabel);
+  netBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    audio.unlock();
+    if (typeof window.__ajForceReconnect === 'function') {
+      window.__ajForceReconnect();
+      showToast('Reconnecting & syncing table state...');
+    }
+  });
 
   // Live Scoreboard Button (Hover on desktop/laptop, Toggle on mobile)
   const scoreWrap = document.createElement('div');
@@ -658,7 +828,7 @@ function buildControls() {
     'M18 9h1.5a2.5 2.5 0 0 0 0-5H18',
     'M4 22h16',
     'M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20 7 22',
-    'M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20 17 22',
+    'M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20 17 22',
     'M18 2H6v7a6 6 0 0 0 12 0V2Z',
   ]);
   const scoreLabel = document.createElement('span');
@@ -704,8 +874,8 @@ function buildControls() {
   const themeBtn = document.createElement('button');
   themeBtn.type = 'button';
   themeBtn.className = 'aj-btn';
-  themeBtn.title = 'Table background theme';
-  themeBtn.setAttribute('aria-label', 'Change table theme');
+  themeBtn.title = 'Table background & card faces';
+  themeBtn.setAttribute('aria-label', 'Change table theme and card faces');
   const dot = document.createElement('span');
   dot.className = 'aj-theme-dot';
   const themeLabel = document.createElement('span');
@@ -864,7 +1034,7 @@ function buildControls() {
     toggleLandscapeOrFullscreen();
   });
 
-  wrap.append(scoreWrap, themeBtn, audioBtn, landscapeBtn, themeMenu, audioMenu);
+  wrap.append(netBtn, scoreWrap, themeBtn, audioBtn, landscapeBtn, themeMenu, audioMenu);
   return wrap;
 }
 
@@ -897,7 +1067,7 @@ function enhanceLobbyCreateCard() {
     { icon: '♠', label: 'Bid Scoring', value: '10 pts × bid (0 or 1 = 10, miss = 0)' },
     { icon: '↻', label: 'Round Flow', value: '⌊52 ÷ Players⌋ down to 1 card' },
     { icon: '⊘', label: 'Hook Rule', value: 'Last bid cannot equal cards' },
-    { icon: '★', label: 'Trump Cut', value: 'Flipped card sets trump suit' },
+    { icon: '★', label: 'Cut Suit', value: 'Ace toast reveals cut suit (number hidden)' },
   ];
 
   items.forEach((item) => {
@@ -1001,10 +1171,8 @@ function initThreeScene() {
   camera.position.z = 12;
 
   const isMobile = isTouchOrSmallScreen();
-  const initialPal = getInterpolatedPalette(0);
-  applyCssPalette(initialPal);
+  applyCssPalette(getInterpolatedPalette(0));
 
-  // Floating 3D suit logos tinted dynamically to match transitioning background
   const suitGroup = new Group();
   scene.add(suitGroup);
 
@@ -1046,7 +1214,6 @@ function initThreeScene() {
     suitMeshes.push(mesh);
   }
 
-  // Ambient stardust particles synced to live glow color
   const dotTex = makeGlowDotTexture();
   const starCount = isMobile ? 36 : 70;
   const starPositions = new Float32Array(starCount * 3);
@@ -1071,7 +1238,6 @@ function initThreeScene() {
   const stars = new Points(starGeo, starMat);
   scene.add(stars);
 
-  // Active 3D Celebration Confetti
   const confettiList = [];
   const confettiGeo = new PlaneGeometry(0.24, 0.13);
 
@@ -1111,8 +1277,7 @@ function initThreeScene() {
         depthWrite: false,
       });
       const mesh = new Mesh(confettiGeo, mat);
-      const scale =
-        intensity === 'trick' ? 0.65 + Math.random() * 0.5 : 0.8 + Math.random() * 1.1;
+      const scale = intensity === 'trick' ? 0.65 + Math.random() * 0.5 : 0.8 + Math.random() * 1.1;
       mesh.scale.setScalar(scale);
       mesh.position.set(
         (Math.random() - 0.5) * spreadX,
@@ -1184,7 +1349,6 @@ function initThreeScene() {
     lastTime = now;
     const t = now * 0.001;
 
-    // Smoothly transition background gradient & synchronize 3D suit/star colors
     const pal = getInterpolatedPalette(t);
     if (now - lastCssSync > 50) {
       lastCssSync = now;
@@ -1265,7 +1429,7 @@ function initThreeScene() {
 }
 
 /* ==========================================================================
-   Yet-to-Drop Indicators, Sound Hooks & Win Celebrations
+   Yet-to-Drop Indicators, Made/Left Progress, Sound Hooks & Celebrations
    ========================================================================== */
 function getPlayerSeatsInfo(root) {
   const badges = [...root.querySelectorAll('[data-player-id]')];
@@ -1275,12 +1439,42 @@ function getPlayerSeatsInfo(root) {
     const orderSpan = spans[spans.length - 1];
     const order = orderSpan ? parseInt((orderSpan.textContent || '').trim(), 10) : NaN;
     const isTurn = Boolean(el.querySelector('.animate-ping'));
-    // Second child (.flex-col) holds the player name span[title], avoiding the .relative order badge[title]
     const infoCol = el.children[1];
+    const nameRow = infoCol ? infoCol.firstElementChild : null;
     const nameEl = (infoCol && infoCol.querySelector('span[title]')) || el.querySelector('.flex-col span[title]');
     const fullName = nameEl ? (nameEl.getAttribute('title') || nameEl.textContent || '').trim() : '';
     const shortName = nameEl ? (nameEl.textContent || '').trim() : fullName;
-    return { el, order, isTurn, fullName, shortName };
+    return { el, orderWrap, orderSpan, nameRow, order, isTurn, fullName, shortName };
+  });
+}
+
+function updateLastSeatDistinction(seats, isBidding) {
+  const validOrders = seats.map((s) => s.order).filter((n) => !Number.isNaN(n));
+  const lastOrder = validOrders.length >= 2 ? Math.max(...validOrders) : -1;
+
+  seats.forEach((s) => {
+    const isLast = lastOrder >= 2 && s.order === lastOrder;
+    s.el.classList.toggle('aj-seat-last', isLast);
+    if (s.orderSpan) {
+      s.orderSpan.classList.toggle('aj-order-last', isLast);
+      if (isLast) {
+        s.orderSpan.title = isBidding ? 'Bids LAST (Dealer · Hook Rule)' : 'Plays LAST on this trick';
+      }
+    }
+    if (s.nameRow) {
+      let badge = s.nameRow.querySelector('.aj-last-pill');
+      if (isLast) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'aj-last-pill';
+          s.nameRow.appendChild(badge);
+        }
+        badge.textContent = isBidding ? 'LAST·D' : 'LAST';
+        badge.title = isBidding ? 'Dealer — Bids Last (Hook Rule)' : 'Drops Last in this trick';
+      } else if (badge) {
+        badge.remove();
+      }
+    }
   });
 }
 
@@ -1291,11 +1485,10 @@ function updateTurnAndYetToDrop(root) {
   const seats = getPlayerSeatsInfo(root);
   const activeSeat = seats.find((s) => s.isTurn);
 
-  // Detect bidding phase vs trick play phase
   const isBidding = Boolean(arena.textContent && arena.textContent.includes('Round — Bidding'));
+  updateLastSeatDistinction(seats, isBidding);
   const slots = [...arena.querySelectorAll('.trick-slot')];
 
-  // Clear seat markers if not in active trick slots
   if (isBidding || slots.length === 0) {
     seats.forEach((s) => {
       s.el.classList.remove('aj-seat-played', 'aj-seat-dropping', 'aj-seat-pending');
@@ -1303,7 +1496,6 @@ function updateTurnAndYetToDrop(root) {
     const oldBar = arena.querySelector('.aj-yet-to-drop-bar');
     if (oldBar) oldBar.remove();
 
-    // Update waiting-for-bid text with active bidder's name
     if (isBidding && activeSeat) {
       const waitP = arena.querySelector('p.animate-pulse');
       if (waitP && waitP.textContent && waitP.textContent.includes('Waiting for')) {
@@ -1311,7 +1503,6 @@ function updateTurnAndYetToDrop(root) {
       }
     }
 
-    // Bid SFX + My Bid Turn chime
     const bidChips = arena.querySelectorAll('.rounded-full .font-mono.font-black').length;
     if (bidChips > prevBidChipCount) {
       audio.playBid();
@@ -1330,20 +1521,17 @@ function updateTurnAndYetToDrop(root) {
   prevBidChipCount = 0;
   prevWasMyBidTurn = false;
 
-  // Trick play mode
   const isGatheringOrFlying = slots.some(
     (s) => s.classList.contains('is-gathering') || s.classList.contains('is-flying'),
   );
   const playedSlots = slots.filter((s) => !s.querySelector('.trick-slot-empty'));
   const playedCount = playedSlots.length;
 
-  // Trigger card SFX when a new card lands in trick slots
   if (!isGatheringOrFlying && playedCount > prevPlayedCardCount) {
     audio.playCard();
   }
   prevPlayedCardCount = isGatheringOrFlying ? 0 : playedCount;
 
-  // Your turn chime
   const isMyPlayTurn = Boolean(
     arena.textContent && arena.textContent.includes('Your Turn — Play a Card'),
   );
@@ -1358,12 +1546,10 @@ function updateTurnAndYetToDrop(root) {
     return;
   }
 
-  // Sort seats by play order (1..N)
   const orderedSeats = [...seats]
     .filter((s) => !Number.isNaN(s.order))
     .sort((a, b) => a.order - b.order);
 
-  // Label empty trick slots with expected player name and highlight the active next slot
   slots.forEach((slot, idx) => {
     const emptyBox = slot.querySelector('.trick-slot-empty');
     const meta = slot.querySelector('.trick-slot-meta');
@@ -1371,16 +1557,22 @@ function updateTurnAndYetToDrop(root) {
 
     const expectedSeat = orderedSeats.find((s) => s.order === idx + 1);
     const isNextUp = idx === playedCount;
+    const isLastSlot = idx === orderedSeats.length - 1;
     emptyBox.classList.toggle('aj-slot-next', isNextUp);
+    emptyBox.classList.toggle('aj-slot-last', isLastSlot);
     meta.classList.add('aj-slot-expected-name');
     meta.classList.toggle('is-next', isNextUp);
+    meta.classList.toggle('is-last', isLastSlot);
 
     if (expectedSeat) {
-      meta.textContent = isNextUp ? `▸ ${expectedSeat.shortName}` : expectedSeat.shortName;
+      meta.textContent = isNextUp
+        ? `▸ ${expectedSeat.shortName}`
+        : isLastSlot
+          ? `${expectedSeat.shortName} ·L`
+          : expectedSeat.shortName;
     }
   });
 
-  // Annotate top seat badges: Dropped (<= playedCount), Dropping (=== playedCount + 1), Waiting (> playedCount + 1)
   const yetToDropNames = [];
   orderedSeats.forEach((s) => {
     s.el.classList.remove('aj-seat-played', 'aj-seat-dropping', 'aj-seat-pending');
@@ -1388,14 +1580,13 @@ function updateTurnAndYetToDrop(root) {
       s.el.classList.add('aj-seat-played');
     } else if (s.order === playedCount + 1) {
       s.el.classList.add('aj-seat-dropping');
-      yetToDropNames.push({ name: s.shortName, current: true });
+      yetToDropNames.push({ name: s.shortName, current: true, last: s.order === orderedSeats.length });
     } else {
       s.el.classList.add('aj-seat-pending');
-      yetToDropNames.push({ name: s.shortName, current: false });
+      yetToDropNames.push({ name: s.shortName, current: false, last: s.order === orderedSeats.length });
     }
   });
 
-  // Compact "Yet to drop" indicator bar inside trick arena
   let bar = arena.querySelector('.aj-yet-to-drop-bar');
   if (yetToDropNames.length > 0 && orderedSeats.length > 0) {
     if (!bar) {
@@ -1415,8 +1606,8 @@ function updateTurnAndYetToDrop(root) {
 
     yetToDropNames.forEach((p, idx) => {
       const chip = document.createElement('span');
-      chip.className = p.current ? 'aj-ytd-chip is-current' : 'aj-ytd-chip';
-      chip.textContent = p.name;
+      chip.className = `aj-ytd-chip${p.current ? ' is-current' : ''}${p.last ? ' is-last' : ''}`;
+      chip.textContent = p.last && !p.current ? `${p.name} (Last)` : p.name;
       bar.appendChild(chip);
       if (idx < yetToDropNames.length - 1) {
         const sep = document.createElement('span');
@@ -1455,7 +1646,6 @@ function updateMyBidProgress(root) {
   if (!pill) {
     pill = document.createElement('div');
     pill.className = 'aj-my-progress';
-    // Insert right after the Tricks/Bid pill
     const firstStatBox = statVals[0].closest('.rounded-full');
     if (firstStatBox) {
       firstStatBox.after(pill);
@@ -1481,7 +1671,6 @@ function updateMyBidProgress(root) {
 }
 
 function detectAndCelebrateWins(root) {
-  // Trick Winner Banner
   const trickBanner = root.querySelector('.trick-slot, [class*="bg-emerald-950/95"]');
   if (trickBanner) {
     const txt = (trickBanner.textContent || '').trim();
@@ -1494,14 +1683,13 @@ function detectAndCelebrateWins(root) {
     lastTrickBannerText = '';
   }
 
-  // Round & Game Over Modals
   const headings = root.querySelectorAll('h3, h2, [class*="font-black"]');
   for (const el of headings) {
     const text = (el.textContent || '').trim();
     if (text === 'Round Completed — Scores' || text === 'Final Hand Completed — Scores') {
       const card = el.closest('[class*="rounded-2xl"]') || el.closest('.max-w-md');
       if (!card) continue;
-      card.classList.add('aj-celebrate-card');
+      card.classList.add('aj-celebrate-card', 'aj-round-score-card');
 
       const rows = card.querySelectorAll('[class*="rounded-xl"][class*="justify-between"]');
       if (rows.length > 0 && !card.dataset.ajWinnersMarked) {
@@ -1559,17 +1747,142 @@ window.addEventListener('resize', () => {
 
 document.addEventListener('fullscreenchange', syncControlsState);
 
+window.addEventListener('hashchange', () => {
+  syncThemeFromHash();
+  applyCssPalette(getInterpolatedPalette(performance.now() * 0.001));
+  syncControlsState();
+});
+
+const SUIT_META = {
+  spades: { label: 'Spades', symbol: '♠', tone: 'dark' },
+  clubs: { label: 'Clubs', symbol: '♣', tone: 'dark' },
+  hearts: { label: 'Hearts', symbol: '♥', tone: 'red' },
+  diamonds: { label: 'Diamonds', symbol: '♦', tone: 'red' },
+};
+
+let lastRevealedHandKey = '';
+let trumpRevealTimer = null;
+
+function removeTrumpRevealOverlay() {
+  clearTimeout(trumpRevealTimer);
+  const old = document.querySelector('.aj-trump-reveal-overlay');
+  if (old) old.remove();
+}
+
+function showTrumpRevealOverlay(handTag, suit) {
+  removeTrumpRevealOverlay();
+  const root = document.querySelector('.felt-table-surface') || document.body;
+  const info = suit ? SUIT_META[suit] : null;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'aj-trump-reveal-overlay';
+  overlay.setAttribute('role', 'status');
+  overlay.setAttribute('aria-live', 'polite');
+
+  const card = document.createElement('div');
+  card.className = 'aj-trump-reveal-card';
+  card.title = 'Tap to dismiss';
+  card.addEventListener('click', (e) => {
+    e.stopPropagation();
+    removeTrumpRevealOverlay();
+  });
+
+  const badge = document.createElement('div');
+  badge.className = 'aj-trump-reveal-badge';
+  badge.textContent = `${handTag} · Cut Suit`;
+
+  const aceCard = document.createElement('div');
+  aceCard.className = `aj-trump-ace-card ${info ? `is-${info.tone}` : 'is-none'}`;
+  if (info) {
+    const cornerTop = document.createElement('span');
+    cornerTop.className = 'aj-ace-corner is-top';
+    cornerTop.textContent = `A${info.symbol}`;
+
+    const centerSuit = document.createElement('span');
+    centerSuit.className = 'aj-ace-center';
+    centerSuit.textContent = info.symbol;
+
+    const cornerBot = document.createElement('span');
+    cornerBot.className = 'aj-ace-corner is-bot';
+    cornerBot.textContent = `A${info.symbol}`;
+
+    aceCard.append(cornerTop, centerSuit, cornerBot);
+  } else {
+    const star = document.createElement('span');
+    star.className = 'aj-ace-center';
+    star.textContent = '★';
+    aceCard.appendChild(star);
+  }
+
+  const title = document.createElement('div');
+  title.className = 'aj-trump-reveal-title';
+  title.textContent = info ? `${info.label} ${info.symbol} is Cut` : 'No Cut Suit';
+
+  const sub = document.createElement('div');
+  sub.className = 'aj-trump-reveal-sub';
+  sub.textContent = info
+    ? `${info.label} beats all · Real cut card number hidden`
+    : 'All 52 cards dealt · Highest of led suit wins';
+
+  card.append(badge, aceCard, title, sub);
+  overlay.appendChild(card);
+  root.appendChild(overlay);
+
+  audio.playTrumpReveal();
+
+  trumpRevealTimer = setTimeout(() => {
+    overlay.classList.add('is-leaving');
+    setTimeout(() => {
+      if (overlay.isConnected) overlay.remove();
+    }, 320);
+  }, 2680);
+}
+
+function checkAndShowTrumpReveal(root) {
+  const activeMain = root.querySelector('main.overflow-hidden');
+  const rulesBtn = root.querySelector('nav button[title="Click to view rules"]');
+  if (!activeMain || !rulesBtn) {
+    lastRevealedHandKey = '';
+    removeTrumpRevealOverlay();
+    return;
+  }
+
+  const handTag = ((rulesBtn.querySelector('span > span') || rulesBtn).textContent || '')
+    .trim()
+    .split(/\s+/)[0];
+  if (!handTag) return;
+
+  const navCenterText = (root.querySelector('nav > div:nth-child(2)')?.textContent || '').toLowerCase();
+  const arenaText = (activeMain.querySelector('.max-w-md')?.textContent || '').toLowerCase();
+  const combined = `${navCenterText} ${arenaText}`;
+  const m = combined.match(/(?:cut:\s*|trump:\s*|)(hearts|diamonds|clubs|spades)/i);
+  const suit = m ? m[1].toLowerCase() : null;
+  const hasExplicitNoCut = combined.includes('no cut') || combined.includes('no trump');
+
+  if (!suit && !hasExplicitNoCut) return;
+
+  const revealKey = `${handTag}:${suit || 'none'}`;
+  if (revealKey !== lastRevealedHandKey) {
+    lastRevealedHandKey = revealKey;
+    showTrumpRevealOverlay(handTag, suit);
+  }
+}
+
+window.__ajAudioState = () => audio.getState();
+
 let scanScheduled = false;
 function scheduleDomEnhance() {
   if (scanScheduled) return;
   scanScheduled = true;
   requestAnimationFrame(() => {
     scanScheduled = false;
+    updateHostHashWithTheme();
     const root = document.querySelector('.felt-table-surface');
     injectIntoNavbar();
     enhanceLobbyCreateCard();
     initThreeScene();
     if (root) {
+      checkAndShowTrumpReveal(root);
       updateTurnAndYetToDrop(root);
       updateMyBidProgress(root);
       detectAndCelebrateWins(root);

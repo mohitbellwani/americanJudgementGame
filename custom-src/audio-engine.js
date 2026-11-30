@@ -1,26 +1,39 @@
 const MUSIC_KEY = 'aj_music_enabled';
 const SFX_KEY = 'aj_sfx_enabled';
 
+// Mid-octave lush lounge chords (261Hz–660Hz) so phone speakers reproduce them warmly & audibly
 const CHORDS = [
-  [174.61, 220.0, 261.63, 329.63, 392.0], // Fmaj9
-  [146.83, 220.0, 261.63, 329.63, 349.23], // Dm9
-  [116.54, 174.61, 220.0, 293.66, 349.23], // Bbmaj7
-  [130.81, 196.0, 220.0, 293.66, 329.63], // C6/9
+  [261.63, 329.63, 392.0, 440.0, 523.25], // Fmaj9/C
+  [293.66, 349.23, 440.0, 523.25, 659.25], // Dm9
+  [233.08, 293.66, 349.23, 440.0, 587.33], // Bbmaj9
+  [261.63, 329.63, 392.0, 493.88, 587.33], // C6/9
 ];
 
+// Minimal 44-byte silent PCM WAV to nudge mobile browsers onto the media playback audio route
+const SILENT_WAV_URI =
+  'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
+/**
+ * Web Audio synthesizer for relaxing background chords and card/win sound effects,
+ * tuned for mobile speaker audibility and reliable touch-gesture unlocking.
+ */
 export function createAudioEngine() {
   let musicEnabled = localStorage.getItem(MUSIC_KEY) !== 'false';
   let sfxEnabled = localStorage.getItem(SFX_KEY) !== 'false';
 
   let ctx = null;
+  let compressor = null;
   let masterGain = null;
   let musicGain = null;
   let sfxGain = null;
   let musicFilter = null;
   let noiseBuffer = null;
+  let silentUnlockBuffer = null;
   let chordTimer = null;
   let chordIndex = 0;
+  let chordCount = 0;
   let unlocked = false;
+  let htmlAudioUnlocked = false;
 
   function ensureContext() {
     if (typeof window === 'undefined') return null;
@@ -28,24 +41,33 @@ export function createAudioEngine() {
     if (!AudioCtx) return null;
 
     if (!ctx) {
-      ctx = new AudioCtx();
+      ctx = new AudioCtx({ latencyHint: 'interactive' });
+
+      compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.value = -14;
+      compressor.knee.value = 18;
+      compressor.ratio.value = 3.5;
+      compressor.attack.value = 0.01;
+      compressor.release.value = 0.18;
+
       masterGain = ctx.createGain();
-      masterGain.gain.value = 0.95;
+      masterGain.gain.value = 1.0;
+      compressor.connect(masterGain);
       masterGain.connect(ctx.destination);
 
       musicFilter = ctx.createBiquadFilter();
       musicFilter.type = 'lowpass';
-      musicFilter.frequency.value = 980;
-      musicFilter.Q.value = 0.7;
+      musicFilter.frequency.value = 2400;
+      musicFilter.Q.value = 0.65;
 
       musicGain = ctx.createGain();
-      musicGain.gain.value = musicEnabled ? 0.18 : 0;
+      musicGain.gain.value = musicEnabled ? 0.42 : 0;
       musicFilter.connect(musicGain);
-      musicGain.connect(masterGain);
+      musicGain.connect(compressor);
 
       sfxGain = ctx.createGain();
-      sfxGain.gain.value = sfxEnabled ? 0.55 : 0;
-      sfxGain.connect(masterGain);
+      sfxGain.gain.value = sfxEnabled ? 0.85 : 0;
+      sfxGain.connect(compressor);
 
       const len = Math.floor(ctx.sampleRate * 0.25);
       noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -53,8 +75,45 @@ export function createAudioEngine() {
       for (let i = 0; i < len; i++) {
         data[i] = Math.random() * 2 - 1;
       }
+
+      silentUnlockBuffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+
+      ctx.addEventListener('statechange', () => {
+        if (ctx && ctx.state === 'running') {
+          onContextRunning();
+        }
+      });
     }
     return ctx;
+  }
+
+  function nudgeMobileAudioRoute() {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.audioSession) {
+        navigator.audioSession.type = 'playback';
+      }
+    } catch {}
+
+    if (!htmlAudioUnlocked && typeof Audio === 'function') {
+      htmlAudioUnlocked = true;
+      try {
+        const el = new Audio(SILENT_WAV_URI);
+        el.setAttribute('playsinline', '');
+        el.volume = 0.01;
+        const p = el.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch {}
+    }
+  }
+
+  function playSilentUnlockPulse(c) {
+    if (!c || !silentUnlockBuffer) return;
+    try {
+      const src = c.createBufferSource();
+      src.buffer = silentUnlockBuffer;
+      src.connect(c.destination);
+      src.start(0);
+    } catch {}
   }
 
   function playAmbientChord() {
@@ -62,18 +121,19 @@ export function createAudioEngine() {
     const now = ctx.currentTime;
     const chord = CHORDS[chordIndex % CHORDS.length];
     chordIndex++;
+    chordCount++;
 
     chord.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       const voiceGain = ctx.createGain();
-      osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+      osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
       osc.frequency.setValueAtTime(freq, now);
-      osc.detune.setValueAtTime((idx - 2) * 3.5, now);
+      osc.detune.setValueAtTime((idx - 2) * 4, now);
 
-      const duration = 5.6;
-      const peak = 0.34 / chord.length;
+      const duration = 5.4;
+      const peak = 0.65 / chord.length;
       voiceGain.gain.setValueAtTime(0.0001, now);
-      voiceGain.gain.linearRampToValueAtTime(peak, now + 0.85 + idx * 0.1);
+      voiceGain.gain.linearRampToValueAtTime(peak, now + 0.55 + idx * 0.08);
       voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
       osc.connect(voiceGain);
@@ -108,8 +168,10 @@ export function createAudioEngine() {
   }
 
   function unlock() {
+    nudgeMobileAudioRoute();
     const c = ensureContext();
     if (!c) return;
+    playSilentUnlockPulse(c);
     if (c.state === 'running') {
       onContextRunning();
       return;
@@ -123,6 +185,28 @@ export function createAudioEngine() {
     }
   }
 
+  function withRunningContext(fn) {
+    if (!sfxEnabled) return;
+    const c = ensureContext();
+    if (!c) return;
+    if (c.state === 'running') {
+      fn(c);
+      return;
+    }
+    nudgeMobileAudioRoute();
+    playSilentUnlockPulse(c);
+    if (typeof c.resume === 'function') {
+      c.resume()
+        .then(() => {
+          if (c.state === 'running') {
+            onContextRunning();
+            fn(c);
+          }
+        })
+        .catch(() => {});
+    }
+  }
+
   function setMusicEnabled(enabled) {
     musicEnabled = Boolean(enabled);
     localStorage.setItem(MUSIC_KEY, String(musicEnabled));
@@ -130,7 +214,7 @@ export function createAudioEngine() {
     if (ctx && musicGain) {
       const now = ctx.currentTime;
       musicGain.gain.cancelScheduledValues(now);
-      musicGain.gain.linearRampToValueAtTime(musicEnabled ? 0.18 : 0, now + 0.25);
+      musicGain.gain.linearRampToValueAtTime(musicEnabled ? 0.42 : 0, now + 0.2);
     }
     if (musicEnabled) {
       if (ctx && ctx.state === 'running') startMusicLoop();
@@ -144,159 +228,163 @@ export function createAudioEngine() {
     localStorage.setItem(SFX_KEY, String(sfxEnabled));
     unlock();
     if (ctx && sfxGain) {
-      sfxGain.gain.setValueAtTime(sfxEnabled ? 0.55 : 0, ctx.currentTime);
+      sfxGain.gain.setValueAtTime(sfxEnabled ? 0.85 : 0, ctx.currentTime);
     }
   }
 
   function playCard() {
-    if (!sfxEnabled) return;
-    const c = ensureContext();
-    if (!c) return;
-    if (c.state !== 'running') {
-      unlock();
-      return;
-    }
-    const now = c.currentTime;
+    withRunningContext((c) => {
+      const now = c.currentTime;
+      if (noiseBuffer) {
+        const noise = c.createBufferSource();
+        noise.buffer = noiseBuffer;
+        const bp = c.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(2400, now);
+        bp.frequency.exponentialRampToValueAtTime(950, now + 0.055);
+        bp.Q.value = 1.4;
 
-    if (noiseBuffer) {
-      const noise = c.createBufferSource();
-      noise.buffer = noiseBuffer;
-      const bp = c.createBiquadFilter();
-      bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(2400, now);
-      bp.frequency.exponentialRampToValueAtTime(950, now + 0.055);
-      bp.Q.value = 1.4;
+        const ng = c.createGain();
+        ng.gain.setValueAtTime(0.001, now);
+        ng.gain.linearRampToValueAtTime(0.4, now + 0.006);
+        ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
 
-      const ng = c.createGain();
-      ng.gain.setValueAtTime(0.001, now);
-      ng.gain.linearRampToValueAtTime(0.32, now + 0.006);
-      ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+        noise.connect(bp);
+        bp.connect(ng);
+        ng.connect(sfxGain);
+        noise.start(now);
+        noise.stop(now + 0.075);
+      }
 
-      noise.connect(bp);
-      bp.connect(ng);
-      ng.connect(sfxGain);
-      noise.start(now);
-      noise.stop(now + 0.07);
-    }
-
-    const thump = c.createOscillator();
-    const tg = c.createGain();
-    thump.type = 'sine';
-    thump.frequency.setValueAtTime(125, now);
-    thump.frequency.exponentialRampToValueAtTime(52, now + 0.07);
-    tg.gain.setValueAtTime(0.22, now);
-    tg.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
-    thump.connect(tg);
-    tg.connect(sfxGain);
-    thump.start(now);
-    thump.stop(now + 0.08);
+      const thump = c.createOscillator();
+      const tg = c.createGain();
+      thump.type = 'sine';
+      thump.frequency.setValueAtTime(210, now);
+      thump.frequency.exponentialRampToValueAtTime(95, now + 0.07);
+      tg.gain.setValueAtTime(0.28, now);
+      tg.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+      thump.connect(tg);
+      tg.connect(sfxGain);
+      thump.start(now);
+      thump.stop(now + 0.085);
+    });
   }
 
   function playBid() {
-    if (!sfxEnabled) return;
-    const c = ensureContext();
-    if (!c || c.state !== 'running') return;
-    const now = c.currentTime;
-
-    const osc = c.createOscillator();
-    const g = c.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(620, now);
-    osc.frequency.exponentialRampToValueAtTime(410, now + 0.055);
-    g.gain.setValueAtTime(0.14, now);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
-    osc.connect(g);
-    g.connect(sfxGain);
-    osc.start(now);
-    osc.stop(now + 0.07);
+    withRunningContext((c) => {
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(660, now);
+      osc.frequency.exponentialRampToValueAtTime(440, now + 0.06);
+      g.gain.setValueAtTime(0.22, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+      osc.connect(g);
+      g.connect(sfxGain);
+      osc.start(now);
+      osc.stop(now + 0.08);
+    });
   }
 
   function playTurnChime() {
-    if (!sfxEnabled) return;
-    const c = ensureContext();
-    if (!c || c.state !== 'running') return;
-    const now = c.currentTime;
+    withRunningContext((c) => {
+      const now = c.currentTime;
+      [659.25, 880.0].forEach((freq, idx) => {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        const t = now + idx * 0.075;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.18, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+        osc.connect(g);
+        g.connect(sfxGain);
+        osc.start(t);
+        osc.stop(t + 0.26);
+      });
+    });
+  }
 
-    [659.25, 830.61].forEach((freq, idx) => {
-      const osc = c.createOscillator();
-      const g = c.createGain();
-      const t = now + idx * 0.075;
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, t);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.11, t + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
-      osc.connect(g);
-      g.connect(sfxGain);
-      osc.start(t);
-      osc.stop(t + 0.25);
+  function playTrumpReveal() {
+    withRunningContext((c) => {
+      const now = c.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        const t = now + idx * 0.06;
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.16, t + 0.016);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+        osc.connect(g);
+        g.connect(sfxGain);
+        osc.start(t);
+        osc.stop(t + 0.36);
+      });
     });
   }
 
   function playTrickWin() {
-    if (!sfxEnabled) return;
-    const c = ensureContext();
-    if (!c || c.state !== 'running') return;
-    const now = c.currentTime;
-
-    [523.25, 659.25, 783.99].forEach((freq, idx) => {
-      const osc = c.createOscillator();
-      const g = c.createGain();
-      const t = now + idx * 0.065;
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, t);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.13, t + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
-      osc.connect(g);
-      g.connect(sfxGain);
-      osc.start(t);
-      osc.stop(t + 0.3);
+    withRunningContext((c) => {
+      const now = c.currentTime;
+      [523.25, 659.25, 783.99].forEach((freq, idx) => {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        const t = now + idx * 0.065;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.2, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+        osc.connect(g);
+        g.connect(sfxGain);
+        osc.start(t);
+        osc.stop(t + 0.3);
+      });
     });
   }
 
   function playRoundWin() {
-    if (!sfxEnabled) return;
-    const c = ensureContext();
-    if (!c || c.state !== 'running') return;
-    const now = c.currentTime;
-
-    [349.23, 440.0, 523.25, 659.25, 783.99].forEach((freq, idx) => {
-      const osc = c.createOscillator();
-      const g = c.createGain();
-      const t = now + idx * 0.075;
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, t);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.13, t + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
-      osc.connect(g);
-      g.connect(sfxGain);
-      osc.start(t);
-      osc.stop(t + 0.48);
+    withRunningContext((c) => {
+      const now = c.currentTime;
+      [392.0, 493.88, 587.33, 783.99].forEach((freq, idx) => {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        const t = now + idx * 0.075;
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.2, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+        osc.connect(g);
+        g.connect(sfxGain);
+        osc.start(t);
+        osc.stop(t + 0.48);
+      });
     });
   }
 
   function playGameWin() {
-    if (!sfxEnabled) return;
-    const c = ensureContext();
-    if (!c || c.state !== 'running') return;
-    const now = c.currentTime;
-
-    const notes = [392.0, 493.88, 587.33, 783.99, 987.77, 1174.66];
-    notes.forEach((freq, idx) => {
-      const osc = c.createOscillator();
-      const g = c.createGain();
-      const t = now + idx * 0.085;
-      osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
-      osc.frequency.setValueAtTime(freq, t);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(0.15, t + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
-      osc.connect(g);
-      g.connect(sfxGain);
-      osc.start(t);
-      osc.stop(t + 0.75);
+    withRunningContext((c) => {
+      const now = c.currentTime;
+      const notes = [392.0, 493.88, 587.33, 783.99, 987.77, 1174.66];
+      notes.forEach((freq, idx) => {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        const t = now + idx * 0.085;
+        osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.22, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
+        osc.connect(g);
+        g.connect(sfxGain);
+        osc.start(t);
+        osc.stop(t + 0.75);
+      });
     });
   }
 
@@ -308,14 +396,13 @@ export function createAudioEngine() {
     }
   });
 
-  // Keep attempting unlock on user gestures (including touchend/click for iOS Safari) until AudioContext is running
   function handleGesture() {
     if (ctx && ctx.state === 'running' && unlocked) return;
     unlock();
   }
 
-  ['click', 'touchend', 'pointerdown', 'keydown'].forEach((evt) => {
-    window.addEventListener(evt, handleGesture, { passive: true });
+  ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'click', 'keydown'].forEach((evt) => {
+    document.addEventListener(evt, handleGesture, { capture: true, passive: true });
   });
 
   return {
@@ -327,8 +414,18 @@ export function createAudioEngine() {
     playCard,
     playBid,
     playTurnChime,
+    playTrumpReveal,
     playTrickWin,
     playRoundWin,
     playGameWin,
+    getState: () => ({
+      state: ctx ? ctx.state : 'uninitialized',
+      unlocked,
+      musicEnabled,
+      sfxEnabled,
+      musicGain: musicGain ? musicGain.gain.value : 0,
+      sfxGain: sfxGain ? sfxGain.gain.value : 0,
+      chordCount,
+    }),
   };
 }

@@ -216,16 +216,27 @@ button[data-playable="true"]:active {
   top: calc(100% + 0.45rem);
   right: 0;
   z-index: 80;
-  min-width: 12rem;
-  padding: 0.35rem;
-  border-radius: 0.9rem;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(10, 15, 24, 0.95);
-  backdrop-filter: blur(16px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  min-width: 17.25rem;
+  max-width: calc(100vw - 1rem);
+  max-height: min(80dvh, 34rem);
+  overflow-y: auto;
+  padding: 0.5rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 15, 24, 0.96);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
   display: none;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.42rem;
+}
+
+.aj-settings-btn svg {
+  transition: transform 0.25s ease;
+}
+
+.aj-settings-btn.is-active svg {
+  transform: rotate(60deg);
 }
 
 .aj-theme-menu.is-open,
@@ -316,24 +327,39 @@ button[data-playable="true"]:active {
    ========================================================================== */
 @media (max-width: 639px) {
   .felt-table-surface > nav {
-    gap: 0.25rem !important;
-    padding-left: max(0.4rem, env(safe-area-inset-left)) !important;
-    padding-right: max(0.4rem, env(safe-area-inset-right)) !important;
+    flex-wrap: nowrap !important;
+    row-gap: 0.2rem !important;
+    column-gap: 0.22rem !important;
+    padding-top: max(0.28rem, env(safe-area-inset-top)) !important;
+    padding-bottom: 0.28rem !important;
+    padding-left: max(0.38rem, env(safe-area-inset-left)) !important;
+    padding-right: max(0.38rem, env(safe-area-inset-right)) !important;
+  }
+
+  .felt-table-surface > nav > div:nth-child(2):empty {
+    display: none !important;
+  }
+
+  .felt-table-surface > nav > div:nth-child(2):has(*) {
+    order: 0;
+    flex: 0 1 auto;
+    min-width: 0;
+    justify-content: center;
   }
 
   .felt-table-surface > nav .w-36 {
     width: auto !important;
-    max-width: 5.5rem !important;
+    max-width: 6.4rem !important;
   }
 
   .aj-ui-controls {
-    gap: 0.22rem;
+    gap: 0.18rem;
   }
 
   .aj-btn {
-    height: 1.7rem;
-    padding: 0 0.4rem;
-    font-size: 0.68rem;
+    height: 1.58rem;
+    padding: 0 0.34rem;
+    font-size: 0.66rem;
   }
 
   .aj-btn-label {
@@ -342,6 +368,16 @@ button[data-playable="true"]:active {
 
   .felt-table-surface > main.overflow-hidden > div:nth-child(2) {
     border-radius: 1.05rem;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) > div:has(.max-w-md) {
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  .felt-table-surface [data-player-id] {
+    gap: 0.42rem !important;
+    padding-inline: 0.45rem !important;
   }
 
   /* Ensure modals never clip off small screens */
@@ -356,15 +392,21 @@ button[data-playable="true"]:active {
    ========================================================================== */
 @media (orientation: landscape) and (max-height: 540px) {
   .felt-table-surface > nav {
+    flex-wrap: nowrap !important;
     padding-top: 0.2rem !important;
     padding-bottom: 0.2rem !important;
     padding-left: max(0.75rem, env(safe-area-inset-left)) !important;
     padding-right: max(0.75rem, env(safe-area-inset-right)) !important;
   }
 
+  .felt-table-surface > nav > div:nth-child(2):has(*) {
+    order: 0;
+    flex: 0 1 auto;
+  }
+
   .felt-table-surface > main.overflow-hidden {
-    padding: 0.25rem max(0.75rem, env(safe-area-inset-right)) 0 max(0.75rem, env(safe-area-inset-left)) !important;
-    gap: 0.25rem !important;
+    padding: 0.2rem max(0.75rem, env(safe-area-inset-right)) 0 max(0.75rem, env(safe-area-inset-left)) !important;
+    gap: 0.2rem !important;
   }
 
   /* Keep opponent bar on a single horizontal strip in landscape so table keeps height */
@@ -373,38 +415,201 @@ button[data-playable="true"]:active {
     justify-content: safe center !important;
     overflow-x: auto !important;
     scrollbar-width: none;
-    padding-block: 0.1rem !important;
+    padding-block: 0.08rem !important;
   }
 
   .felt-table-surface > main.overflow-hidden > div:nth-child(1)::-webkit-scrollbar {
     display: none;
   }
 
+  .felt-table-surface [data-player-id] {
+    gap: 0.42rem !important;
+  }
+
   /* Felt arena center */
   .felt-table-surface > main.overflow-hidden > div:nth-child(2) {
-    border-radius: 1.1rem;
-    padding-block: 0.15rem !important;
+    border-radius: 1.05rem;
+    padding: 0.15rem 0.4rem !important;
     max-width: 100% !important;
+    justify-content: flex-start !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
   }
 
-  /* Make bidding panel fit comfortably without clipping on 360px-tall landscape */
+  /* Make bidding panel fit comfortably without clipping on short landscape */
   .felt-table-surface > main.overflow-hidden > div:nth-child(2) .max-w-md {
-    max-width: 34rem !important;
-    max-height: 100%;
-    overflow-y: auto;
+    max-width: 46rem !important;
+    margin-block: auto !important;
   }
 
-  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .max-w-sm {
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .max-w-md .h-1 {
+    height: 2px !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .max-w-md [class*="p-2"] {
+    padding: 0.2rem 0.55rem !important;
+    gap: 0.2rem !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .max-w-md [class*="p-2"] > div.flex-col {
+    gap: 0.18rem !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .max-w-md [class*="p-2"] [class*="mt-1"] {
+    margin-top: 0 !important;
+    padding-block: 0.1rem !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .max-w-md [class*="pt-0.5"] {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    align-items: center !important;
+    gap: 0.25rem 0.5rem !important;
+    padding-top: 0 !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .max-w-md [class*="pt-0.5"] > p:first-child {
+    display: none !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .max-w-md .max-w-sm {
+    grid-column: 1 / -1;
     max-width: 100% !important;
+    width: 100%;
+    gap: 0.22rem !important;
   }
 
-  /* Slightly sleeker bottom hand tray so center table + cards both breathe */
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .max-w-md .max-w-sm > button {
+    width: 1.65rem !important;
+    height: 1.6rem !important;
+    font-size: 0.7rem !important;
+    border-radius: 0.4rem !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .max-w-md [class*="pt-0.5"] > button:last-child {
+    width: auto !important;
+    padding: 0.3rem 0.9rem !important;
+    white-space: nowrap !important;
+    font-size: 0.72rem !important;
+  }
+
+  /* Keep 1-row trick cards + Turn banner + Yet-to-drop + Last Trick completely unclipped in landscape */
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) > div.max-w-3xl {
+    justify-content: center !important;
+    padding: 0.1rem 0.4rem !important;
+    gap: 0.12rem !important;
+    min-height: 0 !important;
+    flex: 0 0 auto !important;
+    margin-top: auto !important;
+    overflow: visible !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) > div:last-child:not(.max-w-md):not(.max-w-3xl) {
+    margin-bottom: auto !important;
+    margin-top: 0.12rem !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) > div.max-w-3xl > div.relative.z-10 {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: center !important;
+    gap: 0.35rem !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .trick-slot {
+    width: 48px !important;
+    gap: 0.1rem !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .trick-slot-empty,
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .trick-slot button[data-playable] {
+    width: 44px !important;
+    height: 58px !important;
+  }
+
+  /* Prevent sm: icon/padding bloat from colliding inside compact landscape cards */
+  .felt-table-surface button[data-playable] > span:nth-of-type(1) {
+    top: 2px !important;
+    left: 3px !important;
+    font-size: 9.5px !important;
+    line-height: 1 !important;
+  }
+
+  .felt-table-surface button[data-playable] > span:nth-of-type(2) {
+    bottom: 2px !important;
+    right: 3px !important;
+    font-size: 9.5px !important;
+    line-height: 1 !important;
+  }
+
+  .felt-table-surface button[data-playable] > span svg {
+    width: 8px !important;
+    height: 8px !important;
+    margin-top: 1px !important;
+  }
+
+  .felt-table-surface button[data-playable] > div > span {
+    font-size: 1.22rem !important;
+    line-height: 1 !important;
+  }
+
+  .felt-table-surface .trick-slot button[data-playable] > div > span {
+    font-size: 1.05rem !important;
+  }
+
+  .felt-table-surface button[data-playable] > span.bg-amber-500 {
+    width: 13px !important;
+    height: 13px !important;
+    font-size: 8px !important;
+    bottom: 2px !important;
+    left: 2px !important;
+  }
+
+  /* Keep Last Trick strip on one slim non-clipping line in landscape */
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) > div:last-child:not(.max-w-md):not(.max-w-3xl) {
+    height: auto !important;
+    min-height: 0 !important;
+    flex-shrink: 0 !important;
+    max-width: 100%;
+    padding-bottom: 0.1rem;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) > div:last-child > div {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none;
+    max-width: 100% !important;
+    white-space: nowrap;
+    padding: 0.12rem 0.55rem !important;
+    margin-top: 0 !important;
+    gap: 0.25rem !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) > div:last-child > div::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Bottom hand tray synced to compact card height so cards never overlap arena controls */
   .felt-table-surface > main.overflow-hidden > div:nth-child(3) {
-    height: calc(82px + env(safe-area-inset-bottom)) !important;
+    height: calc(76px + env(safe-area-inset-bottom)) !important;
   }
 
   .felt-table-surface > main.overflow-hidden > div:nth-child(3) .card-fan-scroll {
-    height: 82px !important;
+    height: 76px !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(3) .card-fan-scroll > div {
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(3) button[data-playable] {
+    height: 68px !important;
+    width: 48px !important;
+  }
+
+  .felt-table-surface > footer > span {
+    display: none !important;
   }
 
   /* Keep bottom status bar compact in landscape */
@@ -471,13 +676,19 @@ html.aj-force-landscape .felt-table-surface.h-\[100dvh\] {
 }
 
 html.aj-force-landscape .felt-table-surface > nav {
+  flex-wrap: nowrap !important;
   padding-top: 0.2rem !important;
   padding-bottom: 0.2rem !important;
 }
 
+html.aj-force-landscape .felt-table-surface > nav > div:nth-child(2):has(*) {
+  order: 0;
+  flex: 0 1 auto;
+}
+
 html.aj-force-landscape .felt-table-surface > main.overflow-hidden {
-  padding: 0.25rem 0.65rem 0 !important;
-  gap: 0.25rem !important;
+  padding: 0.2rem 0.65rem 0 !important;
+  gap: 0.2rem !important;
 }
 
 html.aj-force-landscape .felt-table-surface > main.overflow-hidden > div:nth-child(1) {
@@ -489,12 +700,86 @@ html.aj-force-landscape .felt-table-surface > main.overflow-hidden > div:nth-chi
 
 html.aj-force-landscape .felt-table-surface > main.overflow-hidden > div:nth-child(2) {
   max-width: 100% !important;
+  justify-content: flex-start !important;
   overflow-y: auto;
+  overflow-x: hidden;
+}
+
+html.aj-force-landscape .felt-table-surface > main.overflow-hidden > div:nth-child(2) > div.max-w-3xl {
+  justify-content: space-evenly !important;
+  padding: 0.15rem 0.5rem !important;
+  gap: 0.2rem !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+
+html.aj-force-landscape .felt-table-surface > main.overflow-hidden > div:nth-child(2) > div.max-w-3xl > div.relative.z-10 {
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  justify-content: center !important;
+  gap: 0.35rem !important;
+}
+
+html.aj-force-landscape .felt-table-surface > main.overflow-hidden > div:nth-child(2) .trick-slot {
+  width: 48px !important;
+  gap: 0.1rem !important;
+}
+
+html.aj-force-landscape .felt-table-surface > main.overflow-hidden > div:nth-child(2) .trick-slot-empty,
+html.aj-force-landscape .felt-table-surface > main.overflow-hidden > div:nth-child(2) .trick-slot button[data-playable] {
+  width: 44px !important;
+  height: 58px !important;
+}
+
+html.aj-force-landscape .felt-table-surface button[data-playable] > span:nth-of-type(1) {
+  top: 2px !important;
+  left: 3px !important;
+  font-size: 9.5px !important;
+  line-height: 1 !important;
+}
+
+html.aj-force-landscape .felt-table-surface button[data-playable] > span:nth-of-type(2) {
+  bottom: 2px !important;
+  right: 3px !important;
+  font-size: 9.5px !important;
+  line-height: 1 !important;
+}
+
+html.aj-force-landscape .felt-table-surface button[data-playable] > span svg {
+  width: 8px !important;
+  height: 8px !important;
+  margin-top: 1px !important;
+}
+
+html.aj-force-landscape .felt-table-surface button[data-playable] > div > span {
+  font-size: 1.22rem !important;
+  line-height: 1 !important;
+}
+
+html.aj-force-landscape .felt-table-surface .trick-slot button[data-playable] > div > span {
+  font-size: 1.05rem !important;
+}
+
+html.aj-force-landscape .felt-table-surface > main.overflow-hidden > div:nth-child(2) > div:last-child > div {
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  max-width: 100% !important;
+  white-space: nowrap;
 }
 
 html.aj-force-landscape .felt-table-surface > main.overflow-hidden > div:nth-child(3),
 html.aj-force-landscape .felt-table-surface > main.overflow-hidden > div:nth-child(3) .card-fan-scroll {
-  height: 82px !important;
+  height: 76px !important;
+}
+
+html.aj-force-landscape .felt-table-surface > main.overflow-hidden > div:nth-child(3) .card-fan-scroll > div {
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+}
+
+html.aj-force-landscape .felt-table-surface > main.overflow-hidden > div:nth-child(3) button[data-playable] {
+  height: 68px !important;
+  width: 48px !important;
 }
 
 html.aj-force-landscape .aj-btn-label {
@@ -995,6 +1280,7 @@ html[data-aj-cards="dark"] nav .bg-white .text-zinc-950 {
 /* Header Cut-Card mini badge in Dark Card Mode */
 html[data-aj-cards="dark"] nav .bg-white {
   background-color: #080a10 !important;
+  color: #f3f6fc !important;
   border: 1px solid rgba(226, 232, 240, 0.32) !important;
 }
 
@@ -1363,17 +1649,13 @@ html[data-aj-cards="dark"] nav .bg-white {
 @media (max-width: 639px), (orientation: landscape) and (max-height: 540px) {
   .aj-score-panel {
     position: fixed;
-    top: calc(2.9rem + env(safe-area-inset-top));
+    top: calc(3.1rem + env(safe-area-inset-top));
     left: 0.65rem;
     right: 0.65rem;
     width: auto;
     max-width: 24rem;
     margin-inline: auto;
     max-height: 70dvh;
-  }
-
-  .felt-table-surface > nav .w-36 {
-    max-width: 4.5rem !important;
   }
 }
 
@@ -1456,16 +1738,80 @@ html.aj-force-landscape .aj-score-panel {
   flex-wrap: nowrap !important;
 }
 
-@media (max-width: 767px), (orientation: landscape) and (max-height: 540px) {
+@media (max-width: 1120px), (orientation: landscape) and (max-height: 540px) {
   /* Hide redundant navbar player-name pill during active gameplay (seat bar shows your name) */
-  .felt-table-surface:has([data-player-id]) > nav > div:nth-child(3) > div:first-child {
+  .felt-table-surface:has([data-player-id]) > nav > div:nth-child(3) > *:not(.aj-ui-controls) {
     display: none !important;
   }
 
   .felt-table-surface > nav > div:nth-child(2) > div {
-    padding: 0.18rem 0.45rem !important;
-    font-size: 0.66rem !important;
-    gap: 0.25rem !important;
+    padding: 0.16rem 0.5rem !important;
+    font-size: 0.68rem !important;
+    gap: 0.28rem !important;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1024px) {
+  .felt-table-surface > nav .aj-btn-label {
+    display: none;
+  }
+
+  .felt-table-surface > nav .aj-btn {
+    padding: 0 0.48rem;
+  }
+
+  .felt-table-surface > nav .sm\:w-48 {
+    width: auto !important;
+    max-width: 9rem !important;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 382px) {
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) > div.max-w-3xl {
+    padding-block: 0.04rem !important;
+    gap: 0.06rem !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .trick-area-turn-active > div:nth-child(2) > div,
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) > div.max-w-3xl > div:nth-child(2) > div {
+    padding: 0.08rem 0.65rem !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) > div.max-w-3xl > div:nth-child(2) span {
+    font-size: 0.62rem !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .trick-slot-empty,
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .trick-slot button[data-playable] {
+    width: 40px !important;
+    height: 50px !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .aj-yet-to-drop-bar {
+    padding: 0.06rem 0.42rem !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) > div:last-child:not(.max-w-md):not(.max-w-3xl) {
+    margin-top: 0.04rem !important;
+    padding-bottom: 0 !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) > div:last-child > div {
+    padding: 0.08rem 0.45rem !important;
+    font-size: 0.62rem !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(3) {
+    height: calc(68px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(3) .card-fan-scroll {
+    height: 68px !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(3) button[data-playable] {
+    height: 62px !important;
+    width: 44px !important;
   }
 }
 
@@ -1474,19 +1820,1098 @@ html.aj-force-landscape .aj-score-panel {
     display: none;
   }
 
-@media (orientation: landscape) and (max-height: 540px) {
-  /* Keep center arena spacers tight in short landscape so Yet-to-Drop never clips */
+  /* Keep center arena spacers tight in short landscape so Yet-to-Drop & Turn never clip */
   .felt-table-surface > main.overflow-hidden > div:nth-child(2) [class*="min-h-[30px]"] {
-    min-height: 2px !important;
-    flex: 0 1 4px !important;
+    min-height: 0 !important;
+    flex: 0 0 auto !important;
   }
 
-  .felt-table-surface > main.overflow-hidden > div:nth-child(2) > div {
-    justify-content: center !important;
-    gap: 0.25rem !important;
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) > div.max-w-3xl > div:last-child:empty {
+    display: none !important;
   }
 
   .felt-table-surface > main.overflow-hidden > div:nth-child(2) .aj-yet-to-drop-bar {
-    margin-top: 0.1rem !important;
+    margin-top: 0.05rem !important;
   }
+}
+
+
+
+/* ==========================================================================
+   Last / Dealer Visibly Distinguishable Styling
+   ========================================================================== */
+[data-player-id].aj-seat-last {
+  border-color: rgba(244, 63, 94, 0.85) !important;
+  box-shadow:
+    0 0 0 1px rgba(251, 113, 133, 0.35),
+    0 0 14px rgba(244, 63, 94, 0.22);
+}
+
+[data-player-id].aj-seat-last .aj-order-last {
+  background: linear-gradient(135deg, #f43f5e, #be123c) !important;
+  color: #ffffff !important;
+  border-color: #fda4af !important;
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.65);
+}
+
+.aj-last-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.04rem 0.28rem;
+  border-radius: 9999px;
+  background: rgba(244, 63, 94, 0.22);
+  border: 1px solid rgba(251, 113, 133, 0.6);
+  color: #fda4af;
+  font-size: 0.54rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.trick-slot-empty.aj-slot-last:not(.aj-slot-next) {
+  border-color: rgba(244, 63, 94, 0.45) !important;
+  background: rgba(244, 63, 94, 0.08) !important;
+}
+
+.trick-slot-meta.aj-slot-expected-name.is-last:not(.is-next) {
+  color: #fda4af !important;
+}
+
+.aj-ytd-chip.is-last:not(.is-current) {
+  background: rgba(244, 63, 94, 0.16);
+  border-color: rgba(251, 113, 133, 0.48);
+  color: #fda4af;
+}
+
+/* ==========================================================================
+   Live Network Status Button & Offline Reconnect Banner
+   ========================================================================== */
+.aj-net-dot {
+  width: 0.52rem;
+  height: 0.52rem;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  background: #94a3b8;
+}
+
+.aj-net-btn.is-p2p .aj-net-dot {
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.8);
+}
+
+.aj-net-btn.is-relay .aj-net-dot {
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+}
+
+.aj-net-btn.is-warn .aj-net-dot {
+  background: #fbbf24;
+  animation: ajGoldPulse 1.2s ease-in-out infinite;
+}
+
+.aj-net-btn.is-offline {
+  border-color: rgba(244, 63, 94, 0.75) !important;
+  background: rgba(225, 29, 72, 0.22) !important;
+  color: #fecdd3 !important;
+}
+
+.aj-net-btn.is-offline .aj-net-dot {
+  background: #fb7185;
+  box-shadow: 0 0 10px rgba(251, 113, 133, 0.9);
+}
+
+.aj-reconnect-banner {
+  position: fixed;
+  top: calc(3.6rem + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 88;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.9rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(251, 113, 133, 0.7);
+  background: rgba(127, 29, 29, 0.95);
+  color: #ffe4e6;
+  font-size: 0.74rem;
+  font-weight: 800;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   7-Player Portrait & Landscape Stability (Next Hand Always Visible)
+   ========================================================================== */
+.felt-table-surface > main.overflow-hidden > div:nth-child(2):has(.max-w-md) {
+  justify-content: flex-start !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+.felt-table-surface > main.overflow-hidden > div:nth-child(2) > .max-w-md {
+  margin-block: auto !important;
+}
+
+.aj-round-score-card [class*="bg-emerald-600"],
+.aj-round-score-card p.animate-pulse,
+.aj-celebrate-grand [class*="bg-emerald-600"] {
+  position: sticky;
+  bottom: 0.25rem;
+  z-index: 12;
+  box-shadow: 0 -6px 18px rgba(9, 13, 20, 0.85), 0 6px 18px rgba(0, 0, 0, 0.45) !important;
+}
+
+@media (max-width: 639px) {
+  /* Move disconnect/reclaim floating notice above bottom card fan so it never covers cards */
+  .felt-table-surface > div.fixed.bottom-4.right-4 {
+    bottom: calc(5.8rem + env(safe-area-inset-bottom)) !important;
+    right: 0.5rem !important;
+    left: 0.5rem !important;
+    max-width: calc(100vw - 1rem) !important;
+  }
+
+  /* Compact Round Completed card so 7 players + Next Hand fit cleanly on 360px portrait */
+  .aj-round-score-card > div:nth-child(2) {
+    padding: 0.5rem 0.75rem 0.35rem !important;
+  }
+
+  .aj-round-score-card > div:nth-child(2) h3 {
+    font-size: 1rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .aj-round-score-card > div:nth-child(3) {
+    padding: 0.25rem 0.75rem 0.65rem !important;
+    gap: 0.45rem !important;
+  }
+
+  .aj-round-score-card > div:nth-child(3) > div:first-child {
+    gap: 0.28rem !important;
+  }
+
+  .aj-round-score-card > div:nth-child(3) > div:first-child > div {
+    padding: 0.32rem 0.5rem !important;
+    border-radius: 0.6rem !important;
+  }
+
+  .aj-round-score-card > div:nth-child(3) > div:first-child > div .w-7 {
+    width: 1.4rem !important;
+    height: 1.4rem !important;
+    font-size: 0.65rem !important;
+  }
+
+  .aj-round-score-card [class*="bg-emerald-600"] {
+    padding-block: 0.55rem !important;
+    font-size: 0.82rem !important;
+    box-shadow: 0 -8px 20px rgba(9, 13, 20, 0.75), 0 8px 20px rgba(0, 0, 0, 0.4) !important;
+  }
+
+  .aj-last-pill {
+    font-size: 0.5rem;
+    padding: 0.03rem 0.22rem;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .felt-table-surface > div.fixed.bottom-4.right-4 {
+    bottom: calc(5.2rem + env(safe-area-inset-bottom)) !important;
+    right: 0.65rem !important;
+    max-width: 19rem !important;
+  }
+
+  /* Keep Next Hand / View Final Standings 100% visible inside short landscape */
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2):has(.aj-round-score-card) {
+    overflow: hidden !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) > .max-w-md:has(.aj-round-score-card) {
+    height: 100%;
+    max-height: 100% !important;
+    max-width: 46rem !important;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .aj-round-score-card {
+    max-height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  .aj-round-score-card > div:nth-child(2) {
+    padding: 0.22rem 0.65rem 0.14rem !important;
+    flex-shrink: 0;
+  }
+
+  .aj-round-score-card > div:nth-child(2) h3 {
+    font-size: 0.85rem !important;
+    line-height: 1.15 !important;
+  }
+
+  .aj-round-score-card > div:nth-child(2) > p {
+    display: none !important;
+  }
+
+  .aj-round-score-card > div:nth-child(3) {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    padding: 0.14rem 0.65rem 0.3rem !important;
+    gap: 0.28rem !important;
+  }
+
+  .aj-round-score-card > div:nth-child(3) > div:first-child {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.2rem 0.35rem !important;
+  }
+
+  .aj-round-score-card > div:nth-child(3) > div:first-child > div {
+    padding: 0.16rem 0.4rem !important;
+    border-radius: 0.5rem !important;
+  }
+
+  .aj-round-score-card > div:nth-child(3) > div:first-child > div .w-7 {
+    width: 1.15rem !important;
+    height: 1.15rem !important;
+    font-size: 0.58rem !important;
+  }
+
+  .aj-round-score-card [class*="bg-emerald-600"] {
+    padding-block: 0.34rem !important;
+    font-size: 0.76rem !important;
+    flex-shrink: 0;
+  }
+
+  /* Keep 7 trick cards fitting in one single clean row on short landscape */
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) > div.max-w-3xl > div.relative.z-10 {
+    gap: 0.28rem !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .trick-slot {
+    width: 46px !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .trick-slot-empty,
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) .trick-slot button[data-playable] {
+    width: 44px !important;
+    height: 58px !important;
+  }
+}
+
+@media (max-width: 639px) {
+  /* Keep corner suit/rank tidy on compact mobile portrait cards so 10/Q never collide */
+  .felt-table-surface .trick-slot button[data-playable] > div > span {
+    font-size: 1.18rem !important;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(3) button[data-playable] > div > span {
+    font-size: 1.35rem !important;
+  }
+
+  .felt-table-surface button[data-playable] > span:nth-of-type(1) {
+    top: 2px !important;
+    left: 3px !important;
+  }
+
+  .felt-table-surface button[data-playable] > span:nth-of-type(2) {
+    bottom: 2px !important;
+    right: 3px !important;
+  }
+
+  .felt-table-surface button[data-playable] > span svg {
+    width: 9px !important;
+    height: 9px !important;
+  }
+
+  /* Ensure Last Trick pill never wraps off portrait arena */
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) > div:last-child:not(.max-w-md):not(.max-w-3xl) {
+    height: auto !important;
+    min-height: 0 !important;
+    max-width: 100%;
+  }
+
+  .felt-table-surface > main.overflow-hidden > div:nth-child(2) > div:last-child > div {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none;
+    max-width: 100% !important;
+    white-space: nowrap;
+  }
+}
+
+html.aj-force-landscape .aj-round-score-card > div:nth-child(3) > div:first-child {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0.24rem 0.4rem !important;
+}
+
+html.aj-force-landscape .aj-round-score-card [class*="bg-emerald-600"] {
+  padding-block: 0.38rem !important;
+}
+
+
+
+/* ==========================================================================
+   3-Second Base Card Class Ace Reveal Overlay
+   ========================================================================== */
+@keyframes ajTrumpRevealIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) translateY(10px);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.03) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.aj-trump-reveal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: radial-gradient(circle at 50% 45%, rgba(6, 11, 20, 0.56) 0%, rgba(2, 5, 10, 0.72) 100%);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.aj-trump-reveal-overlay.is-leaving {
+  opacity: 0;
+}
+
+.aj-trump-reveal-card {
+  pointer-events: auto;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.55rem;
+  width: 100%;
+  max-width: 18rem;
+  padding: 1rem 1.15rem;
+  border-radius: 1.25rem;
+  border: 1px solid var(--aj-accent);
+  background: linear-gradient(165deg, rgba(14, 20, 32, 0.96) 0%, rgba(7, 10, 18, 0.98) 100%);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.7),
+    0 0 36px var(--aj-accent-tint);
+  animation: ajTrumpRevealIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.aj-trump-reveal-badge {
+  font-size: 0.65rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.18rem 0.65rem;
+  border-radius: 9999px;
+  background: var(--aj-accent-tint);
+  border: 1px solid var(--aj-rim-border);
+  color: var(--aj-accent);
+}
+
+.aj-trump-ace-card {
+  position: relative;
+  width: 4.5rem;
+  height: 6.3rem;
+  border-radius: 0.75rem;
+  border: 1.5px solid #e4e4e7;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.5),
+    0 0 18px var(--aj-accent-tint);
+  user-select: none;
+}
+
+.aj-trump-ace-card.is-red {
+  color: #dc2626;
+}
+
+.aj-trump-ace-card.is-dark {
+  color: #09090b;
+}
+
+.aj-trump-ace-card.is-none {
+  background: linear-gradient(155deg, #1e293b, #0f172a);
+  border-color: var(--aj-rim-border);
+  color: var(--aj-accent);
+}
+
+html[data-aj-cards="dark"] .aj-trump-ace-card {
+  background: linear-gradient(160deg, #10131c 0%, #07090e 100%);
+  border-color: rgba(226, 232, 240, 0.35);
+}
+
+html[data-aj-cards="dark"] .aj-trump-ace-card.is-red {
+  color: #4a8dff;
+  text-shadow: 0 0 12px rgba(30, 64, 175, 0.6);
+}
+
+html[data-aj-cards="dark"] .aj-trump-ace-card.is-dark {
+  color: #f3f6fc;
+  text-shadow: 0 0 10px rgba(203, 213, 225, 0.3);
+}
+
+.aj-ace-corner {
+  position: absolute;
+  font-size: 0.8rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.aj-ace-corner.is-top {
+  top: 0.35rem;
+  left: 0.42rem;
+}
+
+.aj-ace-corner.is-bot {
+  bottom: 0.35rem;
+  right: 0.42rem;
+  transform: rotate(180deg);
+}
+
+.aj-ace-center {
+  font-size: 2.35rem;
+  line-height: 1;
+}
+
+.aj-trump-reveal-title {
+  font-size: 1rem;
+  font-weight: 900;
+  color: #f8fafc;
+  letter-spacing: -0.01em;
+}
+
+.aj-trump-reveal-sub {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .aj-trump-reveal-card {
+    max-width: 16.5rem;
+    padding: 0.65rem 0.9rem;
+    gap: 0.35rem;
+  }
+
+  .aj-trump-ace-card {
+    width: 3.4rem;
+    height: 4.7rem;
+  }
+
+  .aj-ace-center {
+    font-size: 1.75rem;
+  }
+
+  .aj-ace-corner {
+    font-size: 0.66rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aj-trump-reveal-card {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Closeable Start Instructions Tooltip & 8–9 Player Table Optimization
+   ========================================================================== */
+.aj-howto-wrap {
+  position: fixed;
+  top: calc(3.15rem + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100vw - 1.25rem);
+  max-width: 24rem;
+  z-index: 84;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+}
+
+.aj-howto-tooltip {
+  pointer-events: auto;
+  width: 100%;
+  border-radius: 0.95rem;
+  border: 1px solid var(--aj-rim-border);
+  background: rgba(9, 13, 22, 0.95);
+  color: #e2e8f0;
+  padding: 0.72rem 0.85rem;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65), 0 0 24px var(--aj-accent-tint);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  animation: ajTrumpRevealIn 0.25s ease-out forwards;
+}
+
+.aj-howto-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.aj-howto-title {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: var(--aj-accent);
+  letter-spacing: -0.01em;
+}
+
+.aj-howto-close {
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.65);
+  color: #cbd5e1;
+  border-radius: 9999px;
+  width: 1.4rem;
+  height: 1.4rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.aj-howto-list {
+  margin: 0;
+  padding-left: 1rem;
+  font-size: 0.69rem;
+  line-height: 1.38;
+  color: #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.aj-howto-list strong {
+  color: #f8fafc;
+}
+
+.aj-howto-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.15rem;
+}
+
+.aj-howto-ok {
+  border: 0;
+  border-radius: 0.55rem;
+  background: var(--aj-btn-bg, #059669);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 0.3rem 0.75rem;
+  cursor: pointer;
+}
+
+@media (max-width: 639px) {
+  .felt-table-surface:has([data-player-id]:nth-child(8)) [data-player-id] {
+    padding: 0.14rem 0.34rem !important;
+    gap: 0.28rem !important;
+  }
+
+  .felt-table-surface:has(.trick-slot:nth-child(8)) .trick-slot {
+    width: 48px !important;
+  }
+
+  .felt-table-surface:has(.trick-slot:nth-child(8)) .trick-slot-empty,
+  .felt-table-surface:has(.trick-slot:nth-child(8)) .trick-slot button[data-playable] {
+    width: 46px !important;
+    height: 62px !important;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .felt-table-surface:has(.trick-slot:nth-child(8)) .trick-slot {
+    width: 39px !important;
+  }
+
+  .felt-table-surface:has(.trick-slot:nth-child(8)) .trick-slot-empty,
+  .felt-table-surface:has(.trick-slot:nth-child(8)) .trick-slot button[data-playable] {
+    width: 37px !important;
+    height: 50px !important;
+  }
+}
+
+/* ==========================================================================
+   Cut Suit Rule & 4-Suit Cycle Configurator inside Colors/Settings Menu
+   ========================================================================== */
+.aj-cut-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.aj-cut-lock-tag {
+  font-size: 0.6rem;
+  font-weight: 800;
+  padding: 0.08rem 0.38rem;
+  border-radius: 9999px;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+  white-space: nowrap;
+}
+
+.aj-cut-lock-tag.is-locked {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.4);
+  color: #fcd34d;
+}
+
+.aj-cut-mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.28rem;
+  padding: 0.12rem 0.15rem;
+}
+
+.aj-cut-mode-btn {
+  padding: 0.36rem 0.4rem;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.aj-cut-mode-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.aj-cut-mode-btn.is-selected {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #ffffff;
+}
+
+.aj-cut-mode-btn.is-disabled,
+.aj-cut-cycle-box.is-disabled {
+  opacity: 0.62;
+}
+
+.aj-cut-mode-btn:disabled {
+  cursor: not-allowed;
+}
+
+.aj-cut-cycle-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  padding: 0.25rem 0.15rem 0.1rem;
+}
+
+.aj-cut-cycle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.aj-cut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.24rem 0.42rem;
+  border-radius: 0.52rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.aj-cut-row-left {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.aj-cut-idx {
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+  font-size: 0.64rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.aj-cut-suit-sym {
+  font-size: 0.92rem;
+  line-height: 1;
+  color: #f8fafc;
+}
+
+.aj-cut-suit-sym.is-red,
+.aj-cut-chip.is-red {
+  color: #fb7185;
+}
+
+html[data-aj-cards="dark"] .aj-cut-suit-sym.is-red,
+html[data-aj-cards="dark"] .aj-cut-chip.is-red {
+  color: #60a5fa;
+}
+
+.aj-cut-suit-lbl {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.aj-cut-arrows {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.aj-cut-arrow {
+  width: 1.4rem;
+  height: 1.25rem;
+  border-radius: 0.38rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-size: 0.56rem;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.aj-cut-arrow:hover:not(:disabled) {
+  background: rgba(16, 185, 129, 0.25);
+  border-color: rgba(52, 211, 153, 0.5);
+}
+
+.aj-cut-arrow:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+.aj-cut-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.26rem;
+  padding: 0.22rem 0.35rem;
+  border-radius: 0.48rem;
+  background: rgba(0, 0, 0, 0.28);
+  font-size: 0.68rem;
+  font-weight: 900;
+}
+
+.aj-cut-chip {
+  color: #f1f5f9;
+}
+
+.aj-cut-arr {
+  color: #64748b;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Organized Settings Dropdown & Poweramp-Style Page Walkthrough Overlays
+   ========================================================================== */
+.aj-settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.12rem 0.2rem 0.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.aj-settings-title {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #f8fafc;
+  letter-spacing: 0.01em;
+}
+
+.aj-settings-close {
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  font-size: 0.68rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.aj-settings-close:hover {
+  background: rgba(248, 113, 113, 0.22);
+  color: #ffffff;
+}
+
+.aj-settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.36rem;
+  border-radius: 0.72rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.aj-settings-group .aj-menu-heading {
+  padding: 0 0.15rem 0.1rem;
+}
+
+.aj-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.28rem;
+}
+
+.aj-theme-grid .aj-theme-option {
+  justify-content: flex-start;
+  padding: 0.38rem 0.42rem;
+  border-radius: 0.56rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.66rem;
+  gap: 0.32rem;
+}
+
+.aj-theme-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aj-settings-tour-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.46rem 0.6rem;
+  border-radius: 0.72rem;
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  background: rgba(16, 185, 129, 0.12);
+  color: #ecfdf5;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.aj-settings-tour-btn:hover {
+  background: rgba(16, 185, 129, 0.22);
+}
+
+/* Sharp Unblurred Spotlight Cutout & Floating Arrow Callout */
+.aj-tour-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  pointer-events: auto;
+  animation: ajTourFade 0.18s ease-out forwards;
+}
+
+@keyframes ajTourFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.aj-tour-cutout {
+  position: fixed;
+  z-index: 97;
+  border-radius: 0.78rem;
+  border: 2.5px solid var(--aj-accent, #34d399);
+  background: transparent;
+  box-shadow: 0 0 0 9999px rgba(2, 6, 15, 0.72), 0 0 24px rgba(52, 211, 153, 0.65);
+  pointer-events: none;
+  transition: left 0.2s ease, top 0.2s ease, width 0.2s ease, height 0.2s ease;
+}
+
+.aj-tour-close {
+  position: fixed;
+  top: max(3.05rem, calc(env(safe-area-inset-top) + 2.95rem));
+  right: max(0.65rem, env(safe-area-inset-right));
+  z-index: 99;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.48);
+  background: rgba(12, 18, 32, 0.96);
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+.aj-tour-close:hover {
+  background: rgba(239, 68, 68, 0.9);
+  transform: scale(1.06);
+}
+
+.aj-tour-pop {
+  position: fixed;
+  z-index: 98;
+  width: min(21rem, calc(100vw - 1.25rem));
+  border-radius: 0.95rem;
+  border: 1.5px solid var(--aj-accent, #34d399);
+  background: rgba(8, 13, 24, 0.98);
+  color: #f1f5f9;
+  padding: 0.75rem 0.85rem;
+  box-shadow: 0 20px 46px rgba(0, 0, 0, 0.82), 0 0 20px rgba(16, 185, 129, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  transition: left 0.2s ease, top 0.2s ease;
+}
+
+.aj-tour-arrow {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+}
+
+.aj-tour-arrow.is-up {
+  top: -9px;
+  border-bottom: 9px solid var(--aj-accent, #34d399);
+}
+
+.aj-tour-arrow.is-down {
+  bottom: -9px;
+  border-top: 9px solid var(--aj-accent, #34d399);
+}
+
+.aj-tour-pop-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.aj-tour-step-pill {
+  font-size: 0.62rem;
+  font-weight: 900;
+  padding: 0.12rem 0.42rem;
+  border-radius: 9999px;
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+  flex-shrink: 0;
+}
+
+.aj-tour-pop-title {
+  font-size: 0.86rem;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.aj-tour-pop-desc {
+  font-size: 0.74rem;
+  line-height: 1.42;
+  color: #cbd5e1;
+}
+
+.aj-tour-pop-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding-top: 0.2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.aj-tour-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.24rem;
+}
+
+.aj-tour-dot-btn {
+  width: 1.28rem;
+  height: 1.28rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #94a3b8;
+  font-size: 0.62rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.aj-tour-dot-btn.is-active {
+  background: var(--aj-accent, #10b981);
+  border-color: transparent;
+  color: #022c22;
+}
+
+.aj-tour-nav-btn {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0.55rem;
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.32rem 0.6rem;
+  cursor: pointer;
+}
+
+.aj-tour-ok {
+  border: 0;
+  border-radius: 0.55rem;
+  background: var(--aj-btn-bg, #059669);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.34rem 0.78rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.aj-tour-ok:hover {
+  filter: brightness(1.1);
 }
