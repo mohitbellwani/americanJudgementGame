@@ -193,6 +193,34 @@ function recordHistoryIfOver(entry) {
   }
 }
 
+function executeAiTurn(entry, turnId) {
+  if (!entry || !entry.doc || entry.room.phase !== "playing") return false;
+  if (engine.getActiveTurnPlayerId(entry.doc) !== turnId) return false;
+  const t0 = performance.now();
+  try {
+    if (entry.doc.gameSpecific.phase === "bidding") {
+      const bid = engine.computeAiBid(entry.doc, turnId);
+      entry.doc = engine.applyBid(entry.doc, turnId, bid);
+    } else {
+      const card = engine.computeAiCard(entry.doc, turnId);
+      if (!card) return false;
+      entry.doc = engine.applyPlayCard(entry.doc, turnId, card);
+    }
+    totalBotDecisions++;
+    totalBotCpuMs += performance.now() - t0;
+    totalMovesProcessed++;
+    entry.updatedAt = Date.now();
+    recordHistoryIfOver(entry);
+    scheduleSave();
+    broadcastState(entry);
+    scheduleBotTurn(entry);
+    return true;
+  } catch (err) {
+    console.error("Bot turn error in room", entry.room.code, err.message);
+    return false;
+  }
+}
+
 function scheduleBotTurn(entry) {
   if (!entry) return;
   if (entry.aiTimer) {
@@ -217,30 +245,8 @@ function scheduleBotTurn(entry) {
 
   entry.aiTimer = setTimeout(() => {
     entry.aiTimer = null;
-    if (!entry.doc || entry.room.phase !== "playing" || !hasAnyConnectedHuman(entry)) return;
-    if (engine.getActiveTurnPlayerId(entry.doc) !== turnId) return;
-
-    const t0 = performance.now();
-    try {
-      if (entry.doc.gameSpecific.phase === "bidding") {
-        const bid = engine.computeAiBid(entry.doc, turnId);
-        entry.doc = engine.applyBid(entry.doc, turnId, bid);
-      } else {
-        const card = engine.computeAiCard(entry.doc, turnId);
-        if (!card) return;
-        entry.doc = engine.applyPlayCard(entry.doc, turnId, card);
-      }
-      totalBotDecisions++;
-      totalBotCpuMs += performance.now() - t0;
-      totalMovesProcessed++;
-      entry.updatedAt = Date.now();
-      recordHistoryIfOver(entry);
-      scheduleSave();
-      broadcastState(entry);
-      scheduleBotTurn(entry);
-    } catch (err) {
-      console.error("Bot turn error in room", entry.room.code, err.message);
-    }
+    if (!hasAnyConnectedHuman(entry)) return;
+    executeAiTurn(entry, turnId);
   }, delay);
 }
 
@@ -769,6 +775,16 @@ wss.on("connection", (ws) => {
         scheduleSave();
         broadcastState(entry);
         scheduleBotTurn(entry);
+        break;
+      }
+
+      case "play_turn": {
+        if (!isHostOrActing || !entry.doc || entry.room.phase !== "playing") break;
+        const tid = msg.targetPlayerId;
+        if (!tid) break;
+        const target = entry.room.players.find((p) => p.id === tid);
+        if (!target || (target.isConnected && !engine.isAiId(tid))) break;
+        executeAiTurn(entry, tid);
         break;
       }
 
